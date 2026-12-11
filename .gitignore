@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.terraform.tfstate.lock.info
+
+# Local
+dist/
+.tmp/
+!evals/fixtures/*/.tmp/
+.plans/
+.env
+.DS_Store
+.claude/settings.local.json
+.idea/
+
+# claude plugin eval run output
+evals/results/

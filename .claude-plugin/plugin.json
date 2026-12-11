@@ -1,0 +1,20 @@
+{
+  "name": "terraform-import",
+  "version": "0.1.0",
+  "description": "Import existing AWS, Google Cloud, Azure or other provider resources into Terraform: read-only discovery, import blocks, generated config cleaned with terraform validate, plan until it shows only imports. Never applies without asking.",
+  "author": {
+    "name": "nhsy-hcp"
+  },
+  "homepage": "https://github.com/nhsy-hcp/terraform-import-skill",
+  "repository": "https://github.com/nhsy-hcp/terraform-import-skill",
+  "license": "MPL-2.0",
+  "keywords": [
+    "terraform",
+    "import",
+    "aws",
+    "gcp",
+    "azure",
+    "iac",
+    "read-only"
+  ]
+}

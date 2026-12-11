@@ -1,0 +1,28 @@
+{
+  "removed_by_diagnostics": [
+    "aws_security_group.web.arn (Value for unconfigurable attribute)",
+    "aws_security_group.web.id (Value for unconfigurable attribute)",
+    "aws_security_group.web.owner_id (Value for unconfigurable attribute)",
+    "aws_security_group.web.tags_all (Value for unconfigurable attribute)"
+  ],
+  "conflicts": [],
+  "deprecated": [],
+  "stale": [],
+  "unhandled": [],
+  "removed_null": 6,
+  "removed_by_rule": [
+    "aws_security_group.web.egress (managed by aws_vpc_security_group_egress_rule)",
+    "aws_security_group.web.ingress (managed by aws_vpc_security_group_ingress_rule)",
+    "aws_security_group.web.region (provider default)",
+    "aws_vpc_security_group_egress_rule.web_egress_all.region (provider default)",
+    "aws_vpc_security_group_ingress_rule.web_ingress_tcp_22.region (provider default)",
+    "aws_vpc_security_group_ingress_rule.web_ingress_tcp_443.region (provider default)"
+  ],
+  "references": [
+    "aws_vpc_security_group_egress_rule.web_egress_all.security_group_id -> aws_security_group.web.id",
+    "aws_vpc_security_group_ingress_rule.web_ingress_tcp_22.security_group_id -> aws_security_group.web.id",
+    "aws_vpc_security_group_ingress_rule.web_ingress_tcp_443.security_group_id -> aws_security_group.web.id"
+  ],
+  "candidates": [],
+  "sensitive": []
+}

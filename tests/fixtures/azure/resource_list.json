@@ -1,0 +1,3 @@
+[
+  {"id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app/providers/Microsoft.KeyVault/vaults/kv-app", "name": "kv-app", "type": "Microsoft.KeyVault/vaults", "location": "westeurope", "resourceGroup": "rg-app", "tags": {"env": "prod"}}
+]

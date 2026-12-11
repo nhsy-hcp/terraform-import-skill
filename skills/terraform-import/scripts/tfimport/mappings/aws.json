@@ -1,0 +1,62 @@
+{
+  "_doc": "Key: <service>:<arn resource type>[/subtype]. Fields: id, name, region, arn, account, partition, domain, leaf.",
+  "cloudfront:distribution": {"tf_type": "aws_cloudfront_distribution", "import_id": "{id}"},
+  "dynamodb:table": {"tf_type": "aws_dynamodb_table", "import_id": "{id}"},
+  "ec2:elastic-ip": {"tf_type": "aws_eip", "import_id": "{id}"},
+  "ec2:instance": {"tf_type": "aws_instance", "import_id": "{id}"},
+  "ec2:internet-gateway": {"tf_type": "aws_internet_gateway", "import_id": "{id}"},
+  "ec2:natgateway": {"tf_type": "aws_nat_gateway", "import_id": "{id}"},
+  "ec2:route-table": {"tf_type": "aws_route_table", "import_id": "{id}"},
+  "ec2:security-group": {"tf_type": "aws_security_group", "import_id": "{id}"},
+  "ec2:security-group-rule": {
+    "tf_type_by": {
+      "attribute": "direction",
+      "values": {
+        "ingress": "aws_vpc_security_group_ingress_rule",
+        "egress": "aws_vpc_security_group_egress_rule"
+      }
+    },
+    "import_id": "{id}",
+    "hint": "a rule listed by ARN has no direction: live discovery lists rules with it"
+  },
+  "ec2:subnet": {"tf_type": "aws_subnet", "import_id": "{id}"},
+  "ec2:volume": {"tf_type": "aws_ebs_volume", "import_id": "{id}"},
+  "ec2:vpc": {"tf_type": "aws_vpc", "import_id": "{id}"},
+  "ecr:repository": {"tf_type": "aws_ecr_repository", "import_id": "{id}"},
+  "ecs:cluster": {"tf_type": "aws_ecs_cluster", "import_id": "{leaf}"},
+  "eks:cluster": {"tf_type": "aws_eks_cluster", "import_id": "{id}"},
+  "elasticloadbalancing:loadbalancer": {"tf_type": "aws_lb", "import_id": "{arn}"},
+  "elasticloadbalancing:loadbalancer/classic": {"tf_type": "aws_elb", "import_id": "{id}"},
+  "elasticloadbalancing:targetgroup": {"tf_type": "aws_lb_target_group", "import_id": "{arn}"},
+  "iam:policy": {"tf_type": "aws_iam_policy", "import_id": "{arn}"},
+  "iam:role": {"tf_type": "aws_iam_role", "import_id": "{leaf}"},
+  "iam:role-policy": {"tf_type": "aws_iam_role_policy", "import_id": "{id}"},
+  "iam:role-policy-attachment": {"tf_type": "aws_iam_role_policy_attachment", "import_id": "{id}"},
+  "iam:user": {"tf_type": "aws_iam_user", "import_id": "{leaf}"},
+  "kms:key": {"tf_type": "aws_kms_key", "import_id": "{id}"},
+  "lambda:function": {"tf_type": "aws_lambda_function", "import_id": "{id}"},
+  "logs:log-group": {"tf_type": "aws_cloudwatch_log_group", "import_id": "{id}"},
+  "rds:cluster": {"tf_type": "aws_rds_cluster", "import_id": "{id}", "note": "DocumentDB and Neptune clusters share this ARN shape: check Engine with aws rds describe-db-clusters (aws_docdb_cluster / aws_neptune_cluster)"},
+  "rds:db": {"tf_type": "aws_db_instance", "import_id": "{id}", "note": "Aurora, DocumentDB and Neptune instances share this ARN shape: check Engine/DBClusterIdentifier with aws rds describe-db-instances (aws_rds_cluster_instance / aws_docdb_cluster_instance / aws_neptune_cluster_instance)"},
+  "s3:bucket": {
+    "tf_type": "aws_s3_bucket",
+    "import_id": "{id}",
+    "companions": [
+      {"tf_type": "aws_s3_bucket_versioning", "import_id": "{id}"},
+      {"tf_type": "aws_s3_bucket_server_side_encryption_configuration", "import_id": "{id}"},
+      {
+        "tf_type": "aws_s3_bucket_public_access_block",
+        "import_id": "{id}",
+        "note": "may not exist (older buckets, or deleted by hand): if the import fails with 'Cannot import non-existent remote object', remove this import block"
+      },
+      {
+        "tf_type": "aws_s3_bucket_ownership_controls",
+        "import_id": "{id}",
+        "note": "may not exist (older buckets, or deleted by hand): if the import fails with 'Cannot import non-existent remote object', remove this import block"
+      }
+    ]
+  },
+  "secretsmanager:secret": {"tf_type": "aws_secretsmanager_secret", "import_id": "{arn}"},
+  "sns:topic": {"tf_type": "aws_sns_topic", "import_id": "{arn}"},
+  "sqs:queue": {"tf_type": "aws_sqs_queue", "import_id": "https://sqs.{region}.{domain}/{account}/{id}"}
+}

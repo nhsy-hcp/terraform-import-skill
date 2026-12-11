@@ -1,0 +1,11 @@
+[
+  {"name": "//compute.googleapis.com/projects/demo-proj/global/networks/main-net", "assetType": "compute.googleapis.com/Network", "project": "projects/111111111111", "displayName": "main-net", "location": "global", "labels": {}},
+  {"name": "//compute.googleapis.com/projects/demo-proj/regions/europe-west1/subnetworks/app-subnet", "assetType": "compute.googleapis.com/Subnetwork", "displayName": "app-subnet", "location": "europe-west1"},
+  {"name": "//compute.googleapis.com/projects/demo-proj/zones/europe-west1-b/instances/vm-1", "assetType": "compute.googleapis.com/Instance", "displayName": "vm-1", "location": "europe-west1-b", "labels": {"env": "dev"}},
+  {"name": "//storage.googleapis.com/demo-assets-bucket", "assetType": "storage.googleapis.com/Bucket", "displayName": "demo-assets-bucket", "location": "eu"},
+  {"name": "//iam.googleapis.com/projects/demo-proj/serviceAccounts/app@demo-proj.iam.gserviceaccount.com", "assetType": "iam.googleapis.com/ServiceAccount", "displayName": "App SA", "location": "global"},
+  {"name": "//container.googleapis.com/projects/demo-proj/zones/europe-west1-b/clusters/gke-1", "assetType": "container.googleapis.com/Cluster", "displayName": "gke-1", "location": "europe-west1-b"},
+  {"name": "//iam.googleapis.com/projects/demo-proj/serviceAccounts/104000000000000000001", "assetType": "iam.googleapis.com/ServiceAccount", "displayName": "CI SA", "location": "global", "additionalAttributes": {"email": "ci@demo-proj.iam.gserviceaccount.com"}},
+  {"name": "//dns.googleapis.com/projects/demo-proj/managedZones/1234567890123", "assetType": "dns.googleapis.com/ManagedZone", "displayName": "example-zone", "location": "global"},
+  {"name": "//example.googleapis.com/projects/demo-proj/things/x", "assetType": "example.googleapis.com/Thing", "location": "global"}
+]

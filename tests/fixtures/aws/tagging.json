@@ -1,0 +1,14 @@
+{
+  "ResourceTagMappingList": [
+    {"ResourceARN": "arn:aws:ec2:eu-west-1:123456789012:vpc/vpc-0abc1234", "Tags": [{"Key": "Name", "Value": "main-vpc"}, {"Key": "env", "Value": "prod"}]},
+    {"ResourceARN": "arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-0def5678", "Tags": [{"Key": "Name", "Value": "private-a"}]},
+    {"ResourceARN": "arn:aws:ec2:eu-west-1:123456789012:security-group/sg-0aa11bb22", "Tags": [{"Key": "Name", "Value": "web"}]},
+    {"ResourceARN": "arn:aws:s3:::example-logs-bucket", "Tags": [{"Key": "env", "Value": "prod"}]},
+    {"ResourceARN": "arn:aws:iam::123456789012:role/service/app-role", "Tags": []},
+    {"ResourceARN": "arn:aws:rds:eu-west-1:123456789012:db:orders-db", "Tags": []},
+    {"ResourceARN": "arn:aws:sqs:eu-west-1:123456789012:jobs-queue", "Tags": []},
+    {"ResourceARN": "arn:aws:logs:eu-west-1:123456789012:log-group:/aws/lambda/worker:*", "Tags": []},
+    {"ResourceARN": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:loadbalancer/app/web-alb/50dc6c495c0c9188", "Tags": []},
+    {"ResourceARN": "arn:aws:cloudfront::123456789012:distribution/E2EXAMPLE", "Tags": []}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "_doc": "Per resource type: attribute -> list of literal values to drop (top level only). _ref_attrs: types whose import ID equals this attribute rather than `id`. _ref_from: type -> attribute -> parent type it always refers to (replaced even when the value is a plain name). _replaced_by: type -> inline block -> companion type; the block is removed when that companion is imported.",
+  "_ref_attrs": {
+    "aws_db_instance": "identifier",
+    "aws_ecs_cluster": "name",
+    "aws_iam_role": "name"
+  },
+  "_ref_from": {
+    "aws_s3_bucket_versioning": {
+      "bucket": "aws_s3_bucket"
+    },
+    "aws_s3_bucket_server_side_encryption_configuration": {
+      "bucket": "aws_s3_bucket"
+    },
+    "aws_s3_bucket_public_access_block": {
+      "bucket": "aws_s3_bucket"
+    },
+    "aws_s3_bucket_ownership_controls": {
+      "bucket": "aws_s3_bucket"
+    },
+    "aws_iam_role_policy_attachment": {
+      "role": "aws_iam_role"
+    },
+    "aws_iam_role_policy": {
+      "role": "aws_iam_role"
+    },
+    "aws_vpc_security_group_ingress_rule": {
+      "security_group_id": "aws_security_group"
+    },
+    "aws_vpc_security_group_egress_rule": {
+      "security_group_id": "aws_security_group"
+    }
+  },
+  "_replaced_by": {
+    "aws_s3_bucket": {
+      "versioning": "aws_s3_bucket_versioning",
+      "server_side_encryption_configuration": "aws_s3_bucket_server_side_encryption_configuration"
+    },
+    "aws_security_group": {
+      "ingress": "aws_vpc_security_group_ingress_rule",
+      "egress": "aws_vpc_security_group_egress_rule"
+    },
+    "aws_iam_role": {
+      "managed_policy_arns": "aws_iam_role_policy_attachment",
+      "inline_policy": "aws_iam_role_policy"
+    }
+  },
+  "aws_instance": {
+    "ipv6_address_count": [
+      "0"
+    ],
+    "ipv6_addresses": [
+      "[]"
+    ]
+  }
+}

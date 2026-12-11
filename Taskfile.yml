@@ -1,0 +1,77 @@
+version: "3"
+
+tasks:
+  init:
+    desc: Install dev dependencies and git hooks
+    cmds:
+      - uv sync
+      - pre-commit install
+
+  deps:
+    desc: Check required local tools
+    cmds:
+      - ./scripts/check-deps.sh
+
+  lint:
+    desc: Run all pre-commit hooks (ruff, shellcheck, terraform fmt) and a full gitleaks scan
+    cmds:
+      - pre-commit run --all-files
+      # the pre-commit gitleaks hook only scans staged changes; scan the tree too
+      - gitleaks dir . --redact --no-banner
+
+  up:
+    desc: No-op (no local environment to start; the skill runs inside an agent)
+    cmds:
+      - echo "nothing to start"
+
+  down:
+    desc: No-op (nothing to tear down)
+    cmds:
+      - echo "nothing to stop"
+
+  build:
+    desc: Package the skill as dist/terraform-import.zip
+    cmds:
+      - ./scripts/build.sh
+
+  test:
+    desc: Run unit tests
+    cmds:
+      - uv run pytest -q
+
+  test:all:
+    desc: Run the complete test suite
+    cmds:
+      - task: test
+
+  test:ci:
+    desc: Full CI pipeline (deps + lint + plugin manifests + tests)
+    cmds:
+      - task: deps
+      - task: lint
+      - task: plugin:validate
+      - task: test:all
+
+  plugin:validate:
+    desc: Validate the plugin and marketplace manifests (strict)
+    cmds:
+      - claude plugin validate --strict .
+      - claude plugin validate --strict .claude-plugin/plugin.json
+
+  e2e:aws:
+    desc: "Live AWS test (creates and destroys a tagged S3 bucket; costs cents; needs credentials): task e2e:aws -- [region]"
+    prompt: This creates and then deletes an S3 bucket in the current AWS account. Continue?
+    cmds:
+      - ./scripts/e2e-aws.sh {{.CLI_ARGS}}
+
+  eval:
+    desc: "Skill evals (claude plugin eval, offline cases, uses API credits): task eval -- [--runs 1] [--case <glob>]"
+    cmds:
+      # --scaffold runs our own evals/*/scaffold.sh to stage fixtures; results land in evals/results/
+      - claude plugin eval . --tag offline --scaffold --trust-plugin --no-publish -j 4 {{.CLI_ARGS}}
+
+  clean:
+    desc: Remove caches and temporary files
+    cmds:
+      - rm -rf .tmp dist evals/results .pytest_cache .ruff_cache
+      - find . -name __pycache__ -type d -prune -exec rm -rf {} +

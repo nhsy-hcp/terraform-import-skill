@@ -1,0 +1,368 @@
+{
+  "mapped": [
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:vpc/vpc-0abc1234",
+        "domain": "amazonaws.com",
+        "leaf": "vpc-0abc1234",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "vpc-0abc1234",
+      "import_id": "vpc-0abc1234",
+      "name": "main-vpc",
+      "native_type": "ec2:vpc",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "main-vpc",
+        "env": "prod"
+      },
+      "tf_type": "aws_vpc"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-0def5678",
+        "domain": "amazonaws.com",
+        "leaf": "subnet-0def5678",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "subnet-0def5678",
+      "import_id": "subnet-0def5678",
+      "name": "private-a",
+      "native_type": "ec2:subnet",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "private-a"
+      },
+      "tf_type": "aws_subnet"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:security-group/sg-0aa11bb22",
+        "domain": "amazonaws.com",
+        "leaf": "sg-0aa11bb22",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "sg-0aa11bb22",
+      "import_id": "sg-0aa11bb22",
+      "name": "web",
+      "native_type": "ec2:security-group",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "web"
+      },
+      "tf_type": "aws_security_group"
+    },
+    {
+      "attributes": {
+        "account": "",
+        "arn": "arn:aws:s3:::example-logs-bucket",
+        "domain": "amazonaws.com",
+        "leaf": "example-logs-bucket",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "example-logs-bucket",
+      "import_id": "example-logs-bucket",
+      "name": "example-logs-bucket",
+      "native_type": "s3:bucket",
+      "region": "",
+      "tags": {
+        "env": "prod"
+      },
+      "tf_type": "aws_s3_bucket"
+    },
+    {
+      "attributes": {
+        "account": "",
+        "arn": "arn:aws:s3:::example-logs-bucket",
+        "domain": "amazonaws.com",
+        "leaf": "example-logs-bucket",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "companion_of": "aws_s3_bucket example-logs-bucket",
+      "id": "example-logs-bucket",
+      "import_id": "example-logs-bucket",
+      "name": "example-logs-bucket",
+      "native_type": "s3:bucket",
+      "region": "",
+      "tags": {
+        "env": "prod"
+      },
+      "tf_type": "aws_s3_bucket_versioning"
+    },
+    {
+      "attributes": {
+        "account": "",
+        "arn": "arn:aws:s3:::example-logs-bucket",
+        "domain": "amazonaws.com",
+        "leaf": "example-logs-bucket",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "companion_of": "aws_s3_bucket example-logs-bucket",
+      "id": "example-logs-bucket",
+      "import_id": "example-logs-bucket",
+      "name": "example-logs-bucket",
+      "native_type": "s3:bucket",
+      "region": "",
+      "tags": {
+        "env": "prod"
+      },
+      "tf_type": "aws_s3_bucket_server_side_encryption_configuration"
+    },
+    {
+      "attributes": {
+        "account": "",
+        "arn": "arn:aws:s3:::example-logs-bucket",
+        "domain": "amazonaws.com",
+        "leaf": "example-logs-bucket",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "companion_of": "aws_s3_bucket example-logs-bucket",
+      "id": "example-logs-bucket",
+      "import_id": "example-logs-bucket",
+      "name": "example-logs-bucket",
+      "native_type": "s3:bucket",
+      "note": "may not exist (older buckets, or deleted by hand): if the import fails with 'Cannot import non-existent remote object', remove this import block",
+      "region": "",
+      "tags": {
+        "env": "prod"
+      },
+      "tf_type": "aws_s3_bucket_public_access_block"
+    },
+    {
+      "attributes": {
+        "account": "",
+        "arn": "arn:aws:s3:::example-logs-bucket",
+        "domain": "amazonaws.com",
+        "leaf": "example-logs-bucket",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "companion_of": "aws_s3_bucket example-logs-bucket",
+      "id": "example-logs-bucket",
+      "import_id": "example-logs-bucket",
+      "name": "example-logs-bucket",
+      "native_type": "s3:bucket",
+      "note": "may not exist (older buckets, or deleted by hand): if the import fails with 'Cannot import non-existent remote object', remove this import block",
+      "region": "",
+      "tags": {
+        "env": "prod"
+      },
+      "tf_type": "aws_s3_bucket_ownership_controls"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:iam::123456789012:role/service/app-role",
+        "domain": "amazonaws.com",
+        "leaf": "app-role",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "service/app-role",
+      "import_id": "app-role",
+      "name": "app-role",
+      "native_type": "iam:role",
+      "region": "",
+      "tags": {},
+      "tf_type": "aws_iam_role"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:rds:eu-west-1:123456789012:db:orders-db",
+        "domain": "amazonaws.com",
+        "leaf": "orders-db",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "orders-db",
+      "import_id": "orders-db",
+      "name": "orders-db",
+      "native_type": "rds:db",
+      "note": "Aurora, DocumentDB and Neptune instances share this ARN shape: check Engine/DBClusterIdentifier with aws rds describe-db-instances (aws_rds_cluster_instance / aws_docdb_cluster_instance / aws_neptune_cluster_instance)",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_db_instance"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:sqs:eu-west-1:123456789012:jobs-queue",
+        "domain": "amazonaws.com",
+        "leaf": "jobs-queue",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "jobs-queue",
+      "import_id": "https://sqs.eu-west-1.amazonaws.com/123456789012/jobs-queue",
+      "name": "jobs-queue",
+      "native_type": "sqs:queue",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_sqs_queue"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:logs:eu-west-1:123456789012:log-group:/aws/lambda/worker:*",
+        "domain": "amazonaws.com",
+        "leaf": "worker",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "/aws/lambda/worker",
+      "import_id": "/aws/lambda/worker",
+      "name": "worker",
+      "native_type": "logs:log-group",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_cloudwatch_log_group"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:loadbalancer/app/web-alb/50dc6c495c0c9188",
+        "domain": "amazonaws.com",
+        "leaf": "50dc6c495c0c9188",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "app/web-alb/50dc6c495c0c9188",
+      "import_id": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:loadbalancer/app/web-alb/50dc6c495c0c9188",
+      "name": "web-alb",
+      "native_type": "elasticloadbalancing:loadbalancer",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_lb"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:cloudfront::123456789012:distribution/E2EXAMPLE",
+        "domain": "amazonaws.com",
+        "leaf": "E2EXAMPLE",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "E2EXAMPLE",
+      "import_id": "E2EXAMPLE",
+      "name": "E2EXAMPLE",
+      "native_type": "cloudfront:distribution",
+      "region": "",
+      "tags": {},
+      "tf_type": "aws_cloudfront_distribution"
+    },
+    {
+      "attributes": {
+        "direction": "ingress",
+        "parent": "sg-0aa11bb22"
+      },
+      "cloud": "aws",
+      "id": "sgr-00000000000000001",
+      "import_id": "sgr-00000000000000001",
+      "name": "web-ingress-tcp-443",
+      "native_type": "ec2:security-group-rule",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_vpc_security_group_ingress_rule"
+    },
+    {
+      "attributes": {
+        "direction": "ingress",
+        "parent": "sg-0aa11bb22"
+      },
+      "cloud": "aws",
+      "id": "sgr-00000000000000002",
+      "import_id": "sgr-00000000000000002",
+      "name": "web-ingress-tcp-22",
+      "native_type": "ec2:security-group-rule",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_vpc_security_group_ingress_rule"
+    },
+    {
+      "attributes": {
+        "direction": "egress",
+        "parent": "sg-0aa11bb22"
+      },
+      "cloud": "aws",
+      "id": "sgr-00000000000000003",
+      "import_id": "sgr-00000000000000003",
+      "name": "web-egress-all",
+      "native_type": "ec2:security-group-rule",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_vpc_security_group_egress_rule"
+    },
+    {
+      "attributes": {
+        "parent": "service/app-role"
+      },
+      "cloud": "aws",
+      "id": "app-role/arn:aws:iam::aws:policy/AmazonSQSFullAccess",
+      "import_id": "app-role/arn:aws:iam::aws:policy/AmazonSQSFullAccess",
+      "name": "app-role-AmazonSQSFullAccess",
+      "native_type": "iam:role-policy-attachment",
+      "region": "",
+      "tags": {},
+      "tf_type": "aws_iam_role_policy_attachment"
+    },
+    {
+      "attributes": {
+        "parent": "service/app-role"
+      },
+      "cloud": "aws",
+      "id": "app-role:read-logs-bucket",
+      "import_id": "app-role:read-logs-bucket",
+      "name": "app-role-read-logs-bucket",
+      "native_type": "iam:role-policy",
+      "region": "",
+      "tags": {},
+      "tf_type": "aws_iam_role_policy"
+    }
+  ],
+  "unmapped": [
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:lambda:eu-west-1:123456789012:function:worker:live",
+        "domain": "amazonaws.com",
+        "leaf": "worker:live",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "worker:live",
+      "name": "worker:live",
+      "native_type": "lambda:function-version",
+      "region": "eu-west-1",
+      "tags": {},
+      "unmapped_reason": "no mapping for lambda:function-version"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:dynamodb:eu-west-1:123456789012:table/orders/stream/2026-01-01T00:00:00.000",
+        "domain": "amazonaws.com",
+        "leaf": "2026-01-01T00:00:00.000",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "orders/stream/2026-01-01T00:00:00.000",
+      "name": "2026-01-01T00:00:00.000",
+      "native_type": "dynamodb:table/stream",
+      "region": "eu-west-1",
+      "tags": {},
+      "unmapped_reason": "no mapping for dynamodb:table/stream"
+    }
+  ]
+}

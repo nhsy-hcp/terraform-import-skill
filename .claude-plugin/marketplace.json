@@ -1,0 +1,14 @@
+{
+  "name": "terraform-import-skill",
+  "description": "Terraform import skills for Claude Code.",
+  "owner": {
+    "name": "nhsy-hcp"
+  },
+  "plugins": [
+    {
+      "name": "terraform-import",
+      "source": ".",
+      "description": "Bring existing cloud resources under Terraform with import blocks."
+    }
+  ]
+}

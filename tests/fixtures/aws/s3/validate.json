@@ -1,0 +1,296 @@
+{
+  "format_version": "1.0",
+  "valid": false,
+  "error_count": 8,
+  "warning_count": 4,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "summary": "Value for unconfigurable attribute",
+      "detail": "Can't configure a value for \"bucket_region\": its value will be decided automatically based on the result of applying this configuration.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 7,
+          "column": 33,
+          "byte": 352
+        },
+        "end": {
+          "line": 7,
+          "column": 44,
+          "byte": 363
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  bucket_region               = \"eu-west-1\"",
+        "start_line": 7
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Value for unconfigurable attribute",
+      "detail": "Can't configure a value for \"bucket_regional_domain_name\": its value will be decided automatically based on the result of applying this configuration.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 8,
+          "column": 33,
+          "byte": 396
+        },
+        "end": {
+          "line": 8,
+          "column": 84,
+          "byte": 447
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  bucket_regional_domain_name = \"example-import-bucket.s3.eu-west-1.amazonaws.com\"",
+        "start_line": 8
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Value for unconfigurable attribute",
+      "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 2,
+          "column": 33,
+          "byte": 75
+        },
+        "end": {
+          "line": 2,
+          "column": 70,
+          "byte": 112
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  arn                         = \"arn:aws:s3:::example-import-bucket\"",
+        "start_line": 2
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Conflicting configuration arguments",
+      "detail": "\"bucket\": conflicts with bucket_prefix",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 3,
+          "column": 33,
+          "byte": 145
+        },
+        "end": {
+          "line": 3,
+          "column": 57,
+          "byte": 169
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  bucket                      = \"example-import-bucket\"",
+        "start_line": 3
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Value for unconfigurable attribute",
+      "detail": "Can't configure a value for \"hosted_zone_id\": its value will be decided automatically based on the result of applying this configuration.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 10,
+          "column": 33,
+          "byte": 518
+        },
+        "end": {
+          "line": 10,
+          "column": 49,
+          "byte": 534
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  hosted_zone_id              = \"Z1BKCTXD74EZPE\"",
+        "start_line": 10
+      }
+    },
+    {
+      "severity": "warning",
+      "summary": "Argument is deprecated",
+      "detail": "server_side_encryption_configuration is deprecated. Use the aws_s3_bucket_server_side_encryption_configuration resource instead.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 1,
+          "column": 42,
+          "byte": 41
+        },
+        "end": {
+          "line": 1,
+          "column": 43,
+          "byte": 42
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "resource \"aws_s3_bucket\" \"tfimport_test\" {",
+        "start_line": 1
+      }
+    },
+    {
+      "severity": "warning",
+      "summary": "Argument is computed",
+      "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 18,
+          "column": 14,
+          "byte": 762
+        },
+        "end": {
+          "line": 21,
+          "column": 4,
+          "byte": 827
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  tags_all = {\n    Name    = \"tfimport-test\"\n    purpose = \"tfimport-test\"\n  }",
+        "start_line": 18
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Value for unconfigurable attribute",
+      "detail": "Can't configure a value for \"bucket_domain_name\": its value will be decided automatically based on the result of applying this configuration.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 4,
+          "column": 33,
+          "byte": 202
+        },
+        "end": {
+          "line": 4,
+          "column": 74,
+          "byte": 243
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  bucket_domain_name          = \"example-import-bucket.s3.amazonaws.com\"",
+        "start_line": 4
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Conflicting configuration arguments",
+      "detail": "\"bucket_prefix\": conflicts with bucket",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 6,
+          "column": 33,
+          "byte": 317
+        },
+        "end": {
+          "line": 6,
+          "column": 35,
+          "byte": 319
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  bucket_prefix               = \"\"",
+        "start_line": 6
+      }
+    },
+    {
+      "severity": "warning",
+      "summary": "Argument is deprecated",
+      "detail": "grant is deprecated. Use the aws_s3_bucket_acl resource instead.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 1,
+          "column": 42,
+          "byte": 41
+        },
+        "end": {
+          "line": 1,
+          "column": 43,
+          "byte": 42
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "resource \"aws_s3_bucket\" \"tfimport_test\" {",
+        "start_line": 1
+      }
+    },
+    {
+      "severity": "warning",
+      "summary": "Argument is deprecated",
+      "detail": "versioning is deprecated. Use the aws_s3_bucket_versioning resource instead.",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 1,
+          "column": 42,
+          "byte": 41
+        },
+        "end": {
+          "line": 1,
+          "column": 43,
+          "byte": 42
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "resource \"aws_s3_bucket\" \"tfimport_test\" {",
+        "start_line": 1
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Invalid or unknown key",
+      "detail": "",
+      "address": "aws_s3_bucket.tfimport_test",
+      "range": {
+        "filename": "generated.tf",
+        "start": {
+          "line": 11,
+          "column": 33,
+          "byte": 567
+        },
+        "end": {
+          "line": 11,
+          "column": 57,
+          "byte": 591
+        }
+      },
+      "snippet": {
+        "context": "resource \"aws_s3_bucket\" \"tfimport_test\"",
+        "code": "  id                          = \"example-import-bucket\"",
+        "start_line": 11
+      }
+    }
+  ]
+}

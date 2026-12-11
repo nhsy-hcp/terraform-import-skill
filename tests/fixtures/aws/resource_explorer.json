@@ -1,0 +1,6 @@
+{
+  "Resources": [
+    {"Arn": "arn:aws:lambda:eu-west-1:123456789012:function:worker", "ResourceType": "lambda:function", "Region": "eu-west-1",
+     "Properties": [{"Name": "tags", "Data": [{"Key": "team", "Value": "core"}]}]}
+  ]
+}

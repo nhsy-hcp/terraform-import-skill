@@ -1,0 +1,10 @@
+{
+  "count": 5,
+  "data": [
+    {"id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app", "name": "rg-app", "type": "microsoft.resources/subscriptions/resourcegroups", "location": "westeurope", "resourceGroup": "rg-app", "subscriptionId": "00000000-0000-0000-0000-000000000000", "tags": {"env": "prod"}},
+    {"id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-app/providers/Microsoft.Network/virtualNetworks/vnet-app", "name": "vnet-app", "type": "microsoft.network/virtualnetworks", "location": "westeurope", "resourceGroup": "rg-app", "subscriptionId": "00000000-0000-0000-0000-000000000000", "tags": null},
+    {"id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/vm-web", "name": "vm-web", "type": "microsoft.compute/virtualmachines", "location": "westeurope", "resourceGroup": "rg-app", "subscriptionId": "00000000-0000-0000-0000-000000000000", "tags": {}, "osType": "Linux"},
+    {"id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app/providers/Microsoft.Storage/storageAccounts/stappdata", "name": "stappdata", "type": "microsoft.storage/storageaccounts", "location": "westeurope", "resourceGroup": "rg-app", "subscriptionId": "00000000-0000-0000-0000-000000000000", "tags": {}, "kind": "StorageV2"},
+    {"id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app/providers/Microsoft.Web/sites/app-web", "name": "app-web", "type": "microsoft.web/sites", "location": "westeurope", "resourceGroup": "rg-app", "subscriptionId": "00000000-0000-0000-0000-000000000000", "tags": {}, "kind": "app,linux"}
+  ]
+}
