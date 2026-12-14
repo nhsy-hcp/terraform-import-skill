@@ -174,7 +174,27 @@ def _rule_label(rule: dict[str, Any]) -> str:
 
 
 # EC2 accepts at most 200 values per filter.
-SG_FILTER_CHUNK = 200
+EC2_FILTER_CHUNK = 200
+
+# native type -> (describe command, filter name, response key, ID key)
+EC2_DESCRIBE = {
+    "ec2:network-acl": (
+        "describe-network-acls", "network-acl-id", "NetworkAcls", "NetworkAclId",
+    ),
+    "ec2:route-table": (
+        "describe-route-tables", "route-table-id", "RouteTables", "RouteTableId",
+    ),
+    "ec2:security-group": (
+        "describe-security-groups", "group-id", "SecurityGroups", "GroupId",
+    ),
+    "ec2:subnet": ("describe-subnets", "subnet-id", "Subnets", "SubnetId"),
+    "ec2:vpc": ("describe-vpcs", "vpc-id", "Vpcs", "VpcId"),
+}  # fmt: skip
+
+
+def _chunks(ids: Sequence[str]) -> list[list[str]]:
+    ordered = sorted(ids)
+    return [ordered[n : n + EC2_FILTER_CHUNK] for n in range(0, len(ordered), EC2_FILTER_CHUNK)]
 
 
 def _json_or_warn(runner: Runner, cmd: list[str], warnings: list[str]) -> dict[str, Any]:
@@ -199,6 +219,28 @@ def _tags_match(tags: dict[str, str], filters: Sequence[str]) -> bool:
         wanted.setdefault(key, set())
         wanted[key].update(v for v in value.split(",") if v)
     return all(k in tags and (not vals or tags[k] in vals) for k, vals in wanted.items())
+
+
+def aws_iam_policies(
+    tag_filters: Sequence[str], runner: Runner, warnings: list[str] | None = None
+) -> list[Record]:
+    """Customer-managed IAM policies: the tagging API lists them in us-east-1 only.
+
+    With tag filters, only matching policies are kept (one `list-policy-tags` call each).
+    """
+    warnings = [] if warnings is None else warnings
+    cmd = ["aws", "iam", "list-policies", "--scope", "Local", "--output", "json"]
+    records = []
+    for policy in _json_or_warn(runner, cmd, warnings).get("Policies", []):
+        tags: dict[str, str] = {}
+        if tag_filters:
+            cmd = ["aws", "iam", "list-policy-tags", "--policy-arn", policy["Arn"]]
+            listed = _json_or_warn(runner, [*cmd, "--output", "json"], warnings)
+            tags = {t["Key"]: t["Value"] for t in listed.get("Tags", [])}
+            if not _tags_match(tags, tag_filters):
+                continue
+        records.append(_aws_record(policy["Arn"], tags))
+    return records
 
 
 def aws_iam_roles(
@@ -226,6 +268,89 @@ def aws_iam_roles(
     return records
 
 
+def aws_vpc_details(
+    records: Sequence[Record], runner: Runner, warnings: list[str] | None = None
+) -> tuple[list[Record], list[Record], list[Record]]:
+    """Look up VPC resources with read-only `ec2 describe-*` calls.
+
+    Returns (records, children, ghosts):
+    - records: the input, with the defaults AWS creates in each VPC retyped, because they
+      need their own Terraform types: `ec2:security-group/default`,
+      `ec2:network-acl/default` and `ec2:route-table/main` (which also gets `vpc_id`,
+      its import ID); `attributes.in_vpc` names the VPC each looked-up resource is in
+    - children: explicit route table associations, and a VPC's DHCP options association
+      when that option set is itself in `records`
+    - ghosts: records EC2 does not know. The tagging API keeps listing deleted
+      resources for a while, and some that were never created (a throttled create call)
+    When a call fails, its records are kept unchanged.
+    """
+    warnings = [] if warnings is None else warnings
+    groups: dict[tuple[str, str], list[str]] = {}
+    for rec in records:
+        if rec["native_type"] in EC2_DESCRIBE:
+            groups.setdefault((rec["native_type"], rec["region"]), []).append(rec["id"])
+    live: dict[tuple[str, str], dict[str, Any]] = {}
+    unknown: set[tuple[str, str]] = set()  # (type, ID) whose call failed
+    for (native, region), ids in sorted(groups.items()):
+        command, filter_name, list_key, id_key = EC2_DESCRIBE[native]
+        for chunk in _chunks(ids):
+            cmd = [
+                "aws",
+                "ec2",
+                command,
+                "--filters",
+                f"Name={filter_name},Values={','.join(chunk)}",
+            ]
+            cmd += (["--region", region] if region else []) + ["--output", "json"]
+            data = _json_or_warn(runner, cmd, warnings)
+            if list_key not in data:
+                unknown.update((native, rid) for rid in chunk)
+            live.update({(native, item[id_key]): item for item in data.get(list_key, [])})
+
+    names = {r["id"]: r["name"] for r in records}
+    option_sets = {r["id"] for r in records if r["native_type"] == "ec2:dhcp-options"}
+    kept: list[Record] = []
+    children: list[Record] = []
+    ghosts: list[Record] = []
+    for rec in records:
+        native, rid = rec["native_type"], rec["id"]
+        item = live.get((native, rid))
+        if item is None:
+            ghost = native in EC2_DESCRIBE and (native, rid) not in unknown
+            (ghosts if ghost else kept).append(rec)
+            continue
+
+        def child(
+            native_type: str, child_id: str, name: str, parent: Record = rec, **attrs: str
+        ) -> Record:
+            attrs["parent"] = parent["id"]
+            return make_record(
+                "aws", native_type, child_id, name, parent["region"], attributes=attrs
+            )
+
+        if native != "ec2:vpc" and item.get("VpcId"):
+            rec = {**rec, "attributes": {**rec["attributes"], "in_vpc": item["VpcId"]}}
+        is_default = item.get("IsDefault") or item.get("GroupName") == "default"
+        if native in ("ec2:security-group", "ec2:network-acl") and is_default:
+            rec = {**rec, "native_type": f"{native}/default"}
+        elif native == "ec2:route-table":
+            associations = item.get("Associations", [])
+            if any(a.get("Main") for a in associations):
+                attributes = {**rec["attributes"], "vpc_id": item["VpcId"]}
+                rec = {**rec, "native_type": f"{native}/main", "attributes": attributes}
+            for assoc in associations:
+                target = assoc.get("SubnetId") or assoc.get("GatewayId")
+                state = (assoc.get("AssociationState") or {}).get("State", "associated")
+                if target and not assoc.get("Main") and state == "associated":
+                    children.append(
+                        child(f"{native}-association", f"{target}/{rid}", names.get(target, target))
+                    )
+        elif native == "ec2:vpc" and item.get("DhcpOptionsId") in option_sets:
+            children.append(child("ec2:dhcp-options-association", rid, rec["name"]))
+        kept.append(rec)
+    return kept, children, ghosts
+
+
 def aws_children(
     records: Sequence[Record], runner: Runner, warnings: list[str] | None = None
 ) -> list[Record]:
@@ -244,9 +369,7 @@ def aws_children(
         if rec["native_type"] == "ec2:security-group":
             groups.setdefault(rec["region"], {})[rec["id"]] = rec
     for region, by_id in sorted(groups.items()):
-        ids = sorted(by_id)
-        for n in range(0, len(ids), SG_FILTER_CHUNK):
-            chunk = ids[n : n + SG_FILTER_CHUNK]
+        for chunk in _chunks(list(by_id)):
             cmd = ["aws", "ec2", "describe-security-group-rules", "--filters"]
             cmd += [f"Name=group-id,Values={','.join(chunk)}"]
             cmd += (["--region", region] if region else []) + ["--output", "json"]
@@ -475,11 +598,30 @@ def discover(args: argparse.Namespace, runner: Runner = run_cli) -> list[Record]
     if args.cloud == "aws" and not args.input and not args.no_iam:
         seen = {r["id"] for r in records if r["native_type"] == "iam:role"}
         records += [r for r in aws_iam_roles(args.tag, runner, warnings) if r["id"] not in seen]
+        seen = {r["id"] for r in records if r["native_type"] == "iam:policy"}
+        records += [r for r in aws_iam_policies(args.tag, runner, warnings) if r["id"] not in seen]
+    vpc_children: list[Record] = []
+    if args.cloud == "aws" and not args.input:
+        records, vpc_children, ghosts = aws_vpc_details(records, runner, warnings)
+        vpcs = {r["id"] for r in records if r["native_type"] == "ec2:vpc"}
+        for vpc in sorted({r["attributes"].get("in_vpc", "") for r in records} - vpcs - {""}):
+            print(
+                f"note: {vpc} holds some of these resources but is not in the inventory itself "
+                "(tags do not match, or never tagged)",
+                file=sys.stderr,
+            )
+        for rec in ghosts:
+            print(
+                f"note: dropped {rec['native_type']} {rec['id']} ({rec['name']}): listed, but EC2 "
+                "has no such resource (deleted, or never created)",
+                file=sys.stderr,
+            )
     if args.cloud == "aws" and not args.input and not args.no_children:
-        children = aws_children(records, runner, warnings)
+        children = aws_children(records, runner, warnings) + vpc_children
         # Resource Explorer also lists rules by ARN, without a direction: keep the child copy
-        listed = {c["id"] for c in children}
-        records = [r for r in records if r["id"] not in listed] + children
+        # (by type too: a DHCP options association has its VPC's ID)
+        listed = {(c["native_type"], c["id"]) for c in children}
+        records = [r for r in records if (r["native_type"], r["id"]) not in listed] + children
     for warning in warnings:
         print(f"warning: {warning} (skipped; see --no-iam / --no-children)", file=sys.stderr)
     return records
@@ -493,12 +635,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--no-children",
         action="store_true",
-        help="aws: skip listing security group rules and IAM role policies",
+        help="aws: skip listing security group rules, IAM role policies, and route table "
+        "and DHCP options associations",
     )
     p.add_argument(
         "--no-iam",
         action="store_true",
-        help="aws: skip IAM roles (listed with iam list-roles, filtered by --tag)",
+        help="aws: skip IAM roles and customer-managed policies (listed with the IAM API, "
+        "filtered by --tag)",
     )
     p.add_argument("--tag", action="append", default=[], help="AWS tag filter key=value")
     p.add_argument("--source", help="aws: tagging|resource-explorer; azure: graph|resource-list")

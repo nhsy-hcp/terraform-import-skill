@@ -64,6 +64,12 @@ tasks:
     cmds:
       - ./scripts/e2e-aws.sh {{.CLI_ARGS}}
 
+  e2e:vpc:
+    desc: "Live AWS test (creates and destroys a VPC without NAT; costs cents; needs credentials): task e2e:vpc -- [region] [core|full]"
+    prompt: This creates and then destroys a VPC (and, with the full profile, a log group, IAM role and IAM policy) in the current AWS account. Continue?
+    cmds:
+      - ./scripts/e2e-vpc.sh {{.CLI_ARGS}}
+
   eval:
     desc: "Skill evals (claude plugin eval, offline cases, uses API credits): task eval -- [--runs 1] [--case <glob>]"
     cmds:

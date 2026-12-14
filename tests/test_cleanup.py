@@ -552,3 +552,91 @@ def test_provider_region_ignores_nested_attributes(tmp_path):
         '    tags = {\n      region = "emea"\n      alias  = "x"\n    }\n  }\n}\n'
     )
     assert c.provider_region(tmp_path) == "eu-west-1"
+
+
+# --- VPC config -----------------------------------------------------------------------
+
+
+def res(rtype, body):
+    return f'resource "{rtype}" "a" {{\n{body}}}\n'
+
+
+def test_vpc_golden(fixtures):
+    """A scrubbed live run of scripts/e2e-vpc.sh (full profile) that planned clean."""
+    d = fixtures / "aws/vpc"
+    cleaned, summary = c.clean(
+        (d / "generated.tf").read_text(),
+        parse_import_blocks((d / "imports.tf").read_text()),
+        diagnostics=c.load_diagnostics(d / "validate.json"),
+        region="eu-west-1",
+    )
+    assert cleaned == (d / "cleaned.tf").read_text()
+    assert (summary["conflicts"], summary["stale"]) == ([], [])
+
+
+def test_ids_shared_with_the_vpc_refer_to_the_vpc():
+    # both types are imported by VPC ID and sort before or after aws_vpc
+    vpc = "vpc-0123456789abcdef0"
+    imports = [
+        ("aws_default_route_table", "a", vpc),
+        ("aws_vpc", "a", vpc),
+        ("aws_vpc_dhcp_options_association", "a", vpc),
+    ]
+    text = res("aws_subnet", f'  vpc_id = "{vpc}"\n')
+    assert "vpc_id = aws_vpc.a.id" in c.clean(text, imports)[0]
+    assert f'"{vpc}"' in c.clean(text, [i for i in imports if i[0] != "aws_vpc"])[0]
+
+
+def test_rejected_empty_value_is_dropped():
+    text = wrap('  a = ""\n  b = 0\n  keep = "x"\n')
+    diags = [
+        {**diag('"" is not a valid CIDR block: ', 2, text=text), "severity": "error"},
+        {**diag("b must not be zero, got 0", 3, text=text), "severity": "error"},
+        {**diag("keep is odd", 4, text=text), "severity": "error"},
+    ]
+    cleaned, summary = c.clean(text, [], rules={}, diagnostics=diags)
+    assert cleaned == wrap('  keep = "x"\n')
+    assert len(summary["removed_by_diagnostics"]) == 2
+    assert summary["unhandled"] == ["aws_x.y line 4: keep is odd"]
+
+
+def test_warning_on_an_empty_value_changes_nothing():
+    text = wrap('  a = ""\n')
+    diags = [{**diag("a is odd", 2, text=text), "severity": "warning"}]
+    assert c.clean(text, [], rules={}, diagnostics=diags)[0] == text
+
+
+def test_redundant_side_of_a_conflict_is_dropped():
+    body = '  availability_zone = "eu-west-1a"\n  availability_zone_id = "euw1-az1"\n'
+    text = res("aws_subnet", body)
+    detail = '"{}": conflicts with {}'
+    one, two = "availability_zone", "availability_zone_id"
+    diags = [
+        diag(c.CONFLICT_SUMMARY, 2, detail.format(one, two), text=text),
+        diag(c.CONFLICT_SUMMARY, 3, detail.format(two, one), text=text),
+    ]
+    cleaned, summary = c.clean(text, [], diagnostics=diags)
+    assert cleaned == res("aws_subnet", '  availability_zone = "eu-west-1a"\n')
+    assert (summary["conflicts"], summary["unhandled"]) == ([], [])
+    assert summary["removed_by_rule"] == ["aws_subnet.a.availability_zone_id (redundant)"]
+
+
+def test_redundant_attribute_stays_when_it_is_the_only_one():
+    text = res("aws_subnet", '  availability_zone_id = "euw1-az1"\n')
+    assert c.clean(text, [])[0] == text
+
+
+def test_empty_route_fields_become_null():
+    route = '  route = [{{\n    cidr_block = "0.0.0.0/0"\n    ipv6_cidr_block = {}\n  }}]\n'
+    text = res("aws_route_table", route.format('""'))
+    assert c.clean(text, [])[0] == res("aws_route_table", route.format("null"))
+
+
+def test_empty_acl_rule_fields_are_dropped_in_blocks_and_null_in_lists():
+    rule = '    cidr_block = "0.0.0.0/0"\n    ipv6_cidr_block = ""\n'
+    block = res("aws_default_network_acl", f"  ingress {{\n{rule}  }}\n")
+    assert c.clean(block, [])[0] == res(
+        "aws_default_network_acl", '  ingress {\n    cidr_block = "0.0.0.0/0"\n  }\n'
+    )
+    listed = res("aws_network_acl", f"  ingress = [{{\n{rule}  }}]\n")
+    assert c.clean(listed, [])[0] == listed.replace('""', "null")

@@ -1,5 +1,5 @@
 {
-  "_doc": "Per resource type: attribute -> list of literal values to drop (top level only). _ref_attrs: types whose import ID equals this attribute rather than `id`. _ref_from: type -> attribute -> parent type it always refers to (replaced even when the value is a plain name). _replaced_by: type -> inline block -> companion type; the block is removed when that companion is imported.",
+  "_doc": "Per resource type: attribute -> list of literal values to drop (top level only). _ref_attrs: types whose import ID equals this attribute rather than `id`. _ref_from: type -> attribute -> parent type it always refers to (replaced even when the value is a plain name). _replaced_by: type -> inline block -> companion type; the block is removed when that companion is imported. _shared_import_id: types imported by another resource's ID, so that ID never refers to them. _redundant_if: type -> attribute -> {other attribute: value}; the attribute is dropped when the other one has that value (\"*\": any non-empty value). _null_empty: type -> nested lists or blocks whose \"\" values mean unset: they become null in a list, and are dropped in a block.",
   "_ref_attrs": {
     "aws_db_instance": "identifier",
     "aws_ecs_cluster": "name",
@@ -29,6 +29,10 @@
     },
     "aws_vpc_security_group_egress_rule": {
       "security_group_id": "aws_security_group"
+    },
+    "aws_route_table_association": {
+      "route_table_id": "aws_route_table",
+      "subnet_id": "aws_subnet"
     }
   },
   "_replaced_by": {
@@ -45,12 +49,72 @@
       "inline_policy": "aws_iam_role_policy"
     }
   },
+  "_shared_import_id": [
+    "aws_default_route_table",
+    "aws_vpc_dhcp_options_association"
+  ],
+  "_redundant_if": {
+    "aws_subnet": {
+      "availability_zone_id": {
+        "availability_zone": "*"
+      }
+    },
+    "aws_vpc": {
+      "ipv6_cidr_block": {
+        "assign_generated_ipv6_cidr_block": "true"
+      }
+    }
+  },
+  "_null_empty": {
+    "aws_default_route_table": [
+      "route"
+    ],
+    "aws_route_table": [
+      "route"
+    ],
+    "aws_default_network_acl": [
+      "egress",
+      "ingress"
+    ],
+    "aws_network_acl": [
+      "egress",
+      "ingress"
+    ]
+  },
   "aws_instance": {
     "ipv6_address_count": [
       "0"
     ],
     "ipv6_addresses": [
       "[]"
+    ]
+  },
+  "aws_subnet": {
+    "customer_owned_ipv4_pool": [
+      "\"\""
+    ],
+    "enable_lni_at_device_index": [
+      "0"
+    ],
+    "ipv6_cidr_block": [
+      "\"\""
+    ],
+    "map_customer_owned_ip_on_launch": [
+      "false"
+    ],
+    "outpost_arn": [
+      "\"\""
+    ]
+  },
+  "aws_vpc": {
+    "ipv6_cidr_block_network_border_group": [
+      "\"\""
+    ],
+    "ipv6_ipam_pool_id": [
+      "\"\""
+    ],
+    "ipv6_netmask_length": [
+      "0"
     ]
   }
 }

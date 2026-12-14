@@ -216,3 +216,22 @@ def test_optional_s3_companions_carry_a_note():
     assert "non-existent remote object" in notes["aws_s3_bucket_ownership_controls"]
     assert "non-existent remote object" in notes["aws_s3_bucket_public_access_block"]
     assert notes["aws_s3_bucket_versioning"] == ""
+
+
+def test_flow_log_egress_only_gateway_and_db_subnet_group():
+    base = "arn:aws:{}:eu-west-1:123456789012:{}"
+    arns = {
+        "aws_flow_log": ("ec2", "vpc-flow-log/fl-0123456789abcdef0"),
+        "aws_egress_only_internet_gateway": (
+            "ec2",
+            "egress-only-internet-gateway/eigw-0123456789abcdef0",
+        ),
+        "aws_db_subnet_group": ("rds", "subgrp:orders"),
+    }
+    recs = [d._aws_record(base.format(*parts), {}) for parts in arns.values()]
+    got = {r["tf_type"]: r["import_id"] for r in m.map_inventory(recs)["mapped"]}
+    assert got == {
+        "aws_flow_log": "fl-0123456789abcdef0",
+        "aws_egress_only_internet_gateway": "eigw-0123456789abcdef0",
+        "aws_db_subnet_group": "orders",
+    }

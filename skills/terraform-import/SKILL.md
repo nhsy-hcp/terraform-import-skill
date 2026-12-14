@@ -77,8 +77,10 @@ SKILL_DIR/scripts/tfimport.sh mapping .tmp/inventory.json -o .tmp/mapped.json [-
 - The stderr table lists the mapped resources and the **unmapped** types.
 - For each unmapped type the user wants: find the provider docs' "Import" section (HashiCorp Docs MCP or the registry), write an entry to `.tmp/extra-mappings.json` in the format of `scripts/tfimport/mappings/<cloud>.json`, and re-run with `--extra .tmp/extra-mappings.json`.
 - Companions: some mappings add settings resources that hold part of the parent's configuration, marked `companion_of` (an S3 bucket brings `aws_s3_bucket_versioning`, `_server_side_encryption_configuration`, `_public_access_block` and `_ownership_controls`, all imported by bucket name). They are on by default; drop them with `--no-companions` or `--exclude '<tf_type glob>'`. A bucket may lack ownership controls or a public access block (older buckets): if that import fails with "Cannot import non-existent remote object", remove that one import block.
-- IAM roles and child objects: the tagging API does not list IAM roles, so live AWS discovery also lists them with `iam list-roles`, filtered by the same `--tag` filters (`--no-iam` skips them; service-linked and AWS-reserved roles are left out). It then lists security group rules (`aws_vpc_security_group_ingress_rule` / `egress_rule`) and each role's policy attachments and inline policies (`aws_iam_role_policy_attachment`, `aws_iam_role_policy`); `--no-children` skips those. A failing child call (missing permission) prints a warning and skips only those children. Cleanup removes a parent's inline copies (`ingress`, `egress`, `managed_policy_arns`, `inline_policy`) only when a child resource of that parent is imported; excluding a parent with `--exclude` also drops its children.
-- Other child objects are not listed, such as route table associations, Azure subnets and GCS bucket IAM members. Ask whether the user wants them; if so, list them with the cloud CLI and add them as generic records.
+- IAM and child objects: the tagging API does not list IAM roles, and lists customer-managed policies only in `us-east-1`, so live AWS discovery also lists both with the IAM API, filtered by the same `--tag` filters (`--no-iam` skips them; service-linked and AWS-reserved roles are left out). It then lists security group rules (`aws_vpc_security_group_ingress_rule` / `egress_rule`) and each role's policy attachments and inline policies (`aws_iam_role_policy_attachment`, `aws_iam_role_policy`), explicit route table associations, and a VPC's DHCP options association when that option set is in the inventory; `--no-children` skips those. A failing child call (missing permission) prints a warning and skips only those children. Cleanup removes a parent's inline copies (`ingress`, `egress`, `managed_policy_arns`, `inline_policy`) only when a child resource of that parent is imported; excluding a parent with `--exclude` also drops its children.
+- VPC defaults: live AWS discovery marks each VPC's default security group, default network ACL and main route table, which map to `aws_default_security_group`, `aws_default_network_acl` and `aws_default_route_table`. These cannot be deleted, and their rules and routes stay inline. Parsing saved output with `--input` cannot tell defaults apart: fix those types by hand.
+- Pass on discovery's `note:` lines to the user: `dropped …` is a resource the tagging API lists but EC2 does not have; `vpc-… holds some of these resources but is not in the inventory` means the VPC is out of scope, so ask whether to import it or refer to it with a data source.
+- Other child objects are not listed, such as Azure subnets and GCS bucket IAM members. Ask whether the user wants them; if so, list them with the cloud CLI and add them as generic records.
 - Show the user the final table and let them remove items. Edit `.tmp/mapped.json` to match.
 
 ### 5. Generate
@@ -113,7 +115,7 @@ terraform -chdir=<dir> fmt && terraform -chdir=<dir> validate
 
 `validate -json` reports the provider's objections with exact line numbers, which `--diagnostics` uses. Run the two lines as a pair: validate, then clean with that fresh output. The script checks each diagnostic against the code snippet Terraform recorded and skips (lists as `stale`) any whose line has changed, so an old `validate.json` cannot delete the wrong attribute. The script:
 
-- drops attributes the provider rejects (computed-only, unknown keys such as `id`, "Argument is computed" such as `tags_all`) and the empty side of conflicting arguments;
+- drops attributes the provider rejects (computed-only, unknown keys such as `id`, "Argument is computed" such as `tags_all`) and the empty side of conflicting arguments, and blank values the provider does not accept back (`ipv6_cidr_block = ""`);
 - drops null attributes and generator comments, and applies known per-type fixes;
 - turns hard-coded, ID-shaped values (resource IDs, ARNs, paths) of other imported resources into references.
 
@@ -122,7 +124,7 @@ Read its JSON summary:
 - `conflicts`: both sides are set; keep the one the user manages and remove the other.
 - `deprecated`: inline blocks the provider wants as separate resources (S3 `versioning`, `grant`, …). Blocks whose companion is imported are already removed (`removed_by_rule`, "managed by …"). For the rest, ask whether to import the separate resource, or drop the block (they are optional, so dropping causes no diff).
 - `candidates`: name-style matches; replace by hand only where they really refer to that resource.
-- `unhandled`: diagnostics the script does not act on; fix them by hand.
+- `unhandled`: diagnostics the script does not act on. Run `validate -json` again first, since removing the other side of a conflict or a blank value often settles them; fix by hand only what is still reported.
 - `stale`: diagnostics that no longer match the file; run `validate -json` again, then cleanup.
 
 Repeat validate + cleanup until `validate` passes. Then edit by hand, following [references/cleanup-rules.md](references/cleanup-rules.md) and the `terraform-style-guide` skill if available:

@@ -26,20 +26,12 @@ role="$bucket"
 role_created=false
 policy_arn="arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
 work="${root}/.tmp/e2e-aws-${run_id}"
-tf=(terraform -chdir="${work}/tf")
+tf_dir="${work}/tf"
+tf=(terraform -chdir="$tf_dir")
+imports=0
 
-log() { printf '\n==> %s\n' "$*"; }
-fail() { printf '\nFAIL: %s\n' "$*" >&2; exit 1; }
-
-# Exit status 0 when the object is gone; a not-found error counts as gone, any other
-# error (expired credentials, throttling) does not.
-gone() {
-  local out
-  if out="$("$@" 2>&1)"; then
-    return 1
-  fi
-  grep -qiE '404|Not ?Found|NoSuchEntity|InvalidGroup\.NotFound|does not exist' <<<"$out"
-}
+# shellcheck source=scripts/lib/e2e.sh
+source "${root}/scripts/lib/e2e.sh"
 
 cleanup() {
   local status=$?
@@ -76,9 +68,7 @@ cleanup() {
   exit "$status"
 }
 
-for bin in aws terraform python3 openssl; do
-  command -v "$bin" >/dev/null || fail "missing $bin"
-done
+require_tools aws terraform python3 openssl
 account="$(aws sts get-caller-identity --query Account --output text)" || fail "no AWS credentials"
 log "account ${account}, region ${region}, bucket ${bucket}"
 
@@ -111,10 +101,7 @@ aws iam attach-role-policy --role-name "$role" --policy-arn "$policy_arn"
 aws iam put-role-policy --role-name "$role" --policy-name read-own-bucket \
   --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::${bucket}/*\"}]}"
 
-log "preflight: scaffold local state"
-"$tfimport" backend scaffold "${work}/tf" --provider 'aws=hashicorp/aws:~> 6.0'
-printf 'provider "aws" {\n  region = "%s"\n}\n' "$region" >"${work}/tf/providers.tf"
-"${tf[@]}" init -input=false -no-color >"${work}/init.log"
+preflight_import "$region" 'aws=hashicorp/aws:~> 6.0'
 
 log "discover by tag (the tagging API is eventually consistent: retry for up to 2 minutes)"
 for _ in $(seq 1 24); do
@@ -127,41 +114,12 @@ done
 # the role's policy attachment and inline policy
 [[ "$count" -eq 7 ]] || fail "expected 7 discovered resources, got ${count}"
 
-log "map and write import blocks"
-"$tfimport" mapping "${work}/inventory.json" -o "${work}/mapped.json"
-"$tfimport" gen_imports "${work}/mapped.json" --dir "${work}/tf" >/dev/null
+map_and_write_imports
 grep -q "id = \"${bucket}\"" "${work}/tf/imports.tf" || fail "import block for ${bucket} missing"
-imports="$(grep -c '^import {' "${work}/tf/imports.tf")"
 [[ "$imports" -eq 11 ]] || fail "expected 11 import blocks, got ${imports}"
 
-log "generate config (a failing plan here is expected)"
-"${tf[@]}" plan -input=false -no-color -generate-config-out=generated.tf >"${work}/plan-gen.log" 2>&1 || true
-[[ -f "${work}/tf/generated.tf" ]] || fail "generated.tf not written, see ${work}/plan-gen.log"
-
-log "validate + cleanup until validate passes"
-valid=false
-for round in 1 2 3; do
-  "${tf[@]}" validate -json >"${work}/validate-${round}.json" || true
-  if python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1]))["valid"] else 1)' \
-    "${work}/validate-${round}.json"; then
-    valid=true
-    break
-  fi
-  "$tfimport" cleanup "${work}/tf/generated.tf" --imports "${work}/tf/imports.tf" \
-    --diagnostics "${work}/validate-${round}.json" >"${work}/cleanup-${round}.json"
-done
-[[ "$valid" == true ]] || fail "config still invalid after 3 rounds, see ${work}/validate-*.json"
+generate_and_clean
 ! grep -qE '^  (region|ingress|egress|versioning|inline_policy|managed_policy_arns) ' "${work}/tf/generated.tf" \
   || fail "cleanup left region or an inline block that a separate resource manages"
 
-log "plan must show only imports"
-"${tf[@]}" plan -input=false -no-color -out=import.tfplan >"${work}/plan.log" 2>&1 \
-  || fail "plan failed, see ${work}/plan.log"
-grep -qE "^Plan: ${imports} to import, 0 to add, 0 to change, 0 to destroy\." "${work}/plan.log" \
-  || fail "plan is not import-only: $(grep -E '^Plan:' "${work}/plan.log" || echo 'no Plan line')"
-
-log "apply the saved plan, then a fresh plan must be clean"
-"${tf[@]}" apply -input=false -no-color import.tfplan >"${work}/apply.log" 2>&1 || fail "apply failed"
-rm -f "${work}/tf/import.tfplan"
-"${tf[@]}" plan -input=false -no-color -detailed-exitcode >"${work}/plan-after.log" 2>&1 \
-  || fail "plan after import shows changes (exit $?), see ${work}/plan-after.log"
+plan_and_apply_imports

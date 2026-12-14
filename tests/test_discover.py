@@ -290,15 +290,21 @@ def test_service_linked_roles_are_skipped():
 
 
 def test_children_only_for_live_discovery(tmp_path, fixtures):
-    def tagging_only(cmd):
-        assert cmd[1] == "resourcegroupstaggingapi", cmd
-        return (fixtures / "aws/tagging.json").read_text()
+    calls = []
 
-    d.main(
-        ["aws", "--no-children", "--no-iam", "-o", str(tmp_path / "a.json")], runner=tagging_only
-    )
+    def runner(cmd):
+        calls.append(cmd[2])
+        if cmd[1] == "resourcegroupstaggingapi":
+            return (fixtures / "aws/tagging.json").read_text()
+        raise RuntimeError("AccessDenied")  # the lookup of VPC defaults is best effort
+
+    d.main(["aws", "--no-children", "--no-iam", "-o", str(tmp_path / "a.json")], runner=runner)
+    assert calls[0] == "get-resources"
+    assert set(calls[1:]) <= {spec[0] for spec in d.EC2_DESCRIBE.values()}
+    calls.clear()
     saved = str(fixtures / "aws/tagging.json")
-    d.main(["aws", "--input", saved, "-o", str(tmp_path / "b.json")], runner=tagging_only)
+    d.main(["aws", "--input", saved, "-o", str(tmp_path / "b.json")], runner=runner)
+    assert calls == []
 
 
 def test_security_group_filter_is_chunked_at_200_values():
@@ -339,6 +345,8 @@ def test_rules_listed_by_arn_are_replaced_by_child_records():
     def runner(cmd):
         if cmd[1] == "resourcegroupstaggingapi":
             return json.dumps(data)
+        if cmd[2] == "describe-security-groups":
+            return json.dumps({"SecurityGroups": [{"GroupId": "sg-0123456789abcdef0"}]})
         return json.dumps(CHILD_OUTPUT[cmd[2]])
 
     args = d.build_parser().parse_args(["aws", "--no-iam"])
@@ -410,3 +418,187 @@ def test_iam_roles_without_tag_filter_skip_tag_calls():
 )
 def test_tag_filter_semantics(filters, expected):
     assert d._tags_match({"env": "prod"}, filters) is expected
+
+
+def test_iam_policies_filtered_by_tag_with_read_only_calls():
+    arns = [f"arn:aws:iam::123456789012:policy/{n}" for n in ("logs", "other")]
+    calls = []
+
+    def runner(cmd):
+        calls.append(list(cmd))
+        if cmd[2] == "list-policies":
+            return json.dumps({"Policies": [{"Arn": a} for a in arns]})
+        env = "prod" if cmd[4] == arns[0] else "dev"
+        return json.dumps({"Tags": [{"Key": "env", "Value": env}]})
+
+    policies = d.aws_iam_policies(["env=prod"], runner)
+    assert [(r["native_type"], r["attributes"]["arn"]) for r in policies] == [
+        ("iam:policy", arns[0])
+    ]
+    list_cmd = ["aws", "iam", "list-policies", "--scope", "Local", "--output", "json"]
+    tag_cmd = ["aws", "iam", "list-policy-tags", "--policy-arn"]
+    assert calls == [list_cmd, *([*tag_cmd, a, "--output", "json"] for a in arns)]
+    calls.clear()
+    assert len(d.aws_iam_policies([], runner)) == 2
+    assert calls == [list_cmd]
+
+
+# --- VPC details: defaults, associations, resources that do not exist ------------------
+
+VPC, DOPT = "vpc-0123456789abcdef0", "dopt-0123456789abcdef0"
+SUBNET, GHOST = "subnet-0123456789abcdef0", "subnet-0fffffffffffffff0"
+MAIN_RTB, RTB = "rtb-0aaaaaaaaaaaaaaa0", "rtb-0bbbbbbbbbbbbbbb0"
+VPC_OUTPUT = {
+    "describe-vpcs": {"Vpcs": [{"VpcId": VPC, "DhcpOptionsId": DOPT}]},
+    "describe-subnets": {"Subnets": [{"SubnetId": SUBNET}]},
+    "describe-security-groups": {
+        "SecurityGroups": [
+            {"GroupId": "sg-0aaaaaaaaaaaaaaa0", "GroupName": "default"},
+            {"GroupId": "sg-0bbbbbbbbbbbbbbb0", "GroupName": "web"},
+        ]
+    },
+    "describe-network-acls": {
+        "NetworkAcls": [
+            {"NetworkAclId": "acl-0aaaaaaaaaaaaaaa0", "IsDefault": True},
+            {"NetworkAclId": "acl-0bbbbbbbbbbbbbbb0", "IsDefault": False},
+        ]
+    },
+    "describe-route-tables": {
+        "RouteTables": [
+            {"RouteTableId": MAIN_RTB, "VpcId": VPC, "Associations": [{"Main": True}]},
+            {
+                "RouteTableId": RTB,
+                "VpcId": VPC,
+                "Associations": [
+                    {"Main": False, "SubnetId": SUBNET},
+                    {"Main": False, "GatewayId": "igw-0123456789abcdef0"},
+                    {
+                        "Main": False,
+                        "SubnetId": GHOST,
+                        "AssociationState": {"State": "disassociated"},
+                    },
+                ],
+            },
+        ]
+    },
+}
+
+
+def ec2_record(kind, rid, name=""):
+    arn = f"arn:aws:ec2:eu-west-1:123456789012:{kind}/{rid}"
+    return d._aws_record(arn, {"Name": name} if name else {})
+
+
+def vpc_records():
+    return [
+        ec2_record("vpc", VPC, "main"),
+        ec2_record("dhcp-options", DOPT),
+        ec2_record("subnet", SUBNET, "public-a"),
+        ec2_record("subnet", GHOST, "public-a"),
+        ec2_record("security-group", "sg-0aaaaaaaaaaaaaaa0"),
+        ec2_record("security-group", "sg-0bbbbbbbbbbbbbbb0"),
+        ec2_record("network-acl", "acl-0aaaaaaaaaaaaaaa0"),
+        ec2_record("network-acl", "acl-0bbbbbbbbbbbbbbb0"),
+        ec2_record("route-table", MAIN_RTB),
+        ec2_record("route-table", RTB),
+    ]
+
+
+def vpc_runner(calls):
+    def run(cmd):
+        calls.append(list(cmd))
+        return json.dumps(VPC_OUTPUT[cmd[2]])
+
+    return run
+
+
+def test_vpc_details_use_read_only_commands():
+    calls = []
+    d.aws_vpc_details(vpc_records(), vpc_runner(calls))
+    assert sorted(c[2] for c in calls) == sorted(VPC_OUTPUT)
+    assert calls[-1] == [
+        "aws", "ec2", "describe-vpcs", "--filters", f"Name=vpc-id,Values={VPC}",
+        "--region", "eu-west-1", "--output", "json",
+    ]  # fmt: skip
+
+
+def test_vpc_defaults_and_associations_map_to_their_own_types():
+    from tfimport import mapping as m
+
+    records, children, _ = d.aws_vpc_details(vpc_records(), vpc_runner([]))
+    result = m.map_inventory(records + children)
+    assert result["unmapped"] == []
+    assert {(r["tf_type"], r["import_id"]) for r in result["mapped"]} == {
+        ("aws_vpc", VPC),
+        ("aws_vpc_dhcp_options", DOPT),
+        ("aws_vpc_dhcp_options_association", VPC),
+        ("aws_subnet", SUBNET),
+        ("aws_default_security_group", "sg-0aaaaaaaaaaaaaaa0"),
+        ("aws_security_group", "sg-0bbbbbbbbbbbbbbb0"),
+        ("aws_default_network_acl", "acl-0aaaaaaaaaaaaaaa0"),
+        ("aws_network_acl", "acl-0bbbbbbbbbbbbbbb0"),
+        ("aws_default_route_table", VPC),
+        ("aws_route_table", RTB),
+        ("aws_route_table_association", f"{SUBNET}/{RTB}"),
+        ("aws_route_table_association", f"igw-0123456789abcdef0/{RTB}"),
+    }
+
+
+def test_resources_ec2_does_not_know_are_dropped():
+    records, _, ghosts = d.aws_vpc_details(vpc_records(), vpc_runner([]))
+    assert {
+        r["attributes"].get("in_vpc") for r in records if "route-table" in r["native_type"]
+    } == {VPC}
+    assert [r["id"] for r in ghosts] == [GHOST]
+    assert GHOST not in {r["id"] for r in records}
+
+
+def test_failed_lookup_keeps_records_unchanged():
+    def denied(cmd):
+        raise RuntimeError("AccessDenied")
+
+    warnings = []
+    records, children, ghosts = d.aws_vpc_details(vpc_records(), denied, warnings)
+    assert (records, children, ghosts) == (vpc_records(), [], [])
+    assert len(warnings) == len(VPC_OUTPUT)
+
+
+def test_default_dhcp_options_get_no_association():
+    records = [ec2_record("vpc", VPC)]
+    assert d.aws_vpc_details(records, vpc_runner([]))[1] == []
+
+
+def test_default_security_group_rules_stay_inline():
+    records, _, _ = d.aws_vpc_details(
+        [ec2_record("security-group", "sg-0aaaaaaaaaaaaaaa0")], vpc_runner([])
+    )
+    calls = []
+    assert d.aws_children(records, child_runner(calls)) == []
+    assert calls == []
+
+
+def test_missing_parent_vpc_is_reported(capsys):
+    tagged = {"ResourceTagMappingList": [{"ResourceARN": vpc_records()[-1]["attributes"]["arn"]}]}
+
+    def runner(cmd):
+        return json.dumps(tagged if cmd[2] == "get-resources" else VPC_OUTPUT[cmd[2]])
+
+    args = d.build_parser().parse_args(["aws", "--no-iam", "--region", "eu-west-1"])
+    d.discover(args, runner)
+    assert f"note: {VPC} holds some of these resources" in capsys.readouterr().err
+
+
+def test_vpc_is_kept_next_to_its_dhcp_options_association(capsys):
+    # both have the VPC's ID
+    arns = [r["attributes"]["arn"] for r in vpc_records()]
+    tagged = {"ResourceTagMappingList": [{"ResourceARN": a} for a in arns]}
+
+    def runner(cmd):
+        if cmd[2] == "get-resources":
+            return json.dumps(tagged)
+        return json.dumps(VPC_OUTPUT.get(cmd[2], {}))
+
+    args = d.build_parser().parse_args(["aws", "--no-iam", "--region", "eu-west-1"])
+    types = {r["native_type"] for r in d.discover(args, runner) if r["id"] == VPC}
+    assert types == {"ec2:vpc", "ec2:dhcp-options-association"}
+    assert "is not in the inventory" not in capsys.readouterr().err

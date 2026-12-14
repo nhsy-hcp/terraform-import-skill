@@ -1,6 +1,6 @@
 {
   "name": "terraform-import",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Import existing AWS, Google Cloud, Azure or other provider resources into Terraform: read-only discovery, import blocks, generated config cleaned with terraform validate, plan until it shows only imports. Never applies without asking.",
   "author": {
     "name": "nhsy-hcp"

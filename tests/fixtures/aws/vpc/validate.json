@@ -1,0 +1,3032 @@
+{
+ "format_version": "1.0",
+ "valid": false,
+ "error_count": 147,
+ "warning_count": 21,
+ "diagnostics": [
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"attachment_count\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 690
+    },
+    "end": {
+     "line": 690
+    }
+   },
+   "snippet": {
+    "code": "  attachment_count                  = 1",
+    "start_line": 690
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name\": conflicts with name_prefix",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 694
+    },
+    "end": {
+     "line": 694
+    }
+   },
+   "snippet": {
+    "code": "  name                              = \"tfimport-e2e-demo\"",
+    "start_line": 694
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name_prefix\": conflicts with name",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 695
+    },
+    "end": {
+     "line": 695
+    }
+   },
+   "snippet": {
+    "code": "  name_prefix                       = \"\"",
+    "start_line": 695
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"policy_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 711
+    },
+    "end": {
+     "line": 711
+    }
+   },
+   "snippet": {
+    "code": "  policy_id = \"ANPAEXAMPLEEXAMPLE001\"",
+    "start_line": 711
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 716
+    },
+    "end": {
+     "line": 719
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 716
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 689
+    },
+    "end": {
+     "line": 689
+    }
+   },
+   "snippet": {
+    "code": "  arn                               = \"arn:aws:iam::123456789012:policy/tfimport-e2e-demo\"",
+    "start_line": 689
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 693
+    },
+    "end": {
+     "line": 693
+    }
+   },
+   "snippet": {
+    "code": "  id                                = \"arn:aws:iam::123456789012:policy/tfimport-e2e-demo\"",
+    "start_line": 693
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 682
+    },
+    "end": {
+     "line": 682
+    }
+   },
+   "snippet": {
+    "code": "  id         = \"tfimport-e2e-demo/arn:aws:iam::123456789012:policy/tfimport-e2e-demo\"",
+    "start_line": 682
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 315
+    },
+    "end": {
+     "line": 319
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-default\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 315
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"name\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 305
+    },
+    "end": {
+     "line": 305
+    }
+   },
+   "snippet": {
+    "code": "  name                   = \"default\"",
+    "start_line": 305
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 307
+    },
+    "end": {
+     "line": 307
+    }
+   },
+   "snippet": {
+    "code": "  owner_id               = \"123456789012\"",
+    "start_line": 307
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 300
+    },
+    "end": {
+     "line": 300
+    }
+   },
+   "snippet": {
+    "code": "  arn                    = \"arn:aws:ec2:eu-west-1:123456789012:security-group/sg-0000000000000000e\"",
+    "start_line": 300
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"description\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 301
+    },
+    "end": {
+     "line": 301
+    }
+   },
+   "snippet": {
+    "code": "  description            = \"default VPC security group\"",
+    "start_line": 301
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"name_prefix\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 306
+    },
+    "end": {
+     "line": 306
+    }
+   },
+   "snippet": {
+    "code": "  name_prefix            = \"\"",
+    "start_line": 306
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 303
+    },
+    "end": {
+     "line": 303
+    }
+   },
+   "snippet": {
+    "code": "  id                     = \"sg-0000000000000000e\"",
+    "start_line": 303
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 465
+    },
+    "end": {
+     "line": 469
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 465
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 456
+    },
+    "end": {
+     "line": 456
+    }
+   },
+   "snippet": {
+    "code": "  arn      = \"arn:aws:ec2:eu-west-1:123456789012:internet-gateway/igw-00000000000000016\"",
+    "start_line": 456
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 458
+    },
+    "end": {
+     "line": 458
+    }
+   },
+   "snippet": {
+    "code": "  owner_id = \"123456789012\"",
+    "start_line": 458
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 457
+    },
+    "end": {
+     "line": 457
+    }
+   },
+   "snippet": {
+    "code": "  id       = \"igw-00000000000000016\"",
+    "start_line": 457
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 122
+    },
+    "end": {
+     "line": 122
+    }
+   },
+   "snippet": {
+    "code": "  id              = \"dopt-00000000000000005-vpc-00000000000000002\"",
+    "start_line": 122
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone\": conflicts with availability_zone_id",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 560
+    },
+    "end": {
+     "line": 560
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone                              = \"eu-west-1a\"",
+    "start_line": 560
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "enable_lni_at_device_index must not be zero, got 0",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 565
+    },
+    "end": {
+     "line": 565
+    }
+   },
+   "snippet": {
+    "code": "  enable_lni_at_device_index                     = 0",
+    "start_line": 565
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone_id\": conflicts with availability_zone",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 561
+    },
+    "end": {
+     "line": 561
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone_id                           = \"euw1-az3\"",
+    "start_line": 561
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 580
+    },
+    "end": {
+     "line": 580
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                                       = \"123456789012\"",
+    "start_line": 580
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"ipv6_cidr_block_association_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 572
+    },
+    "end": {
+     "line": 572
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block_association_id                 = \"subnet-cidr-assoc-0000000000000001a\"",
+    "start_line": 572
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"network_firewall_connectivity_type\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 578
+    },
+    "end": {
+     "line": 578
+    }
+   },
+   "snippet": {
+    "code": "  network_firewall_connectivity_type             = \"\"",
+    "start_line": 578
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 588
+    },
+    "end": {
+     "line": 592
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-public-eu-west-1a\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 588
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 558
+    },
+    "end": {
+     "line": 558
+    }
+   },
+   "snippet": {
+    "code": "  arn                                            = \"arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-00000000000000014\"",
+    "start_line": 558
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 568
+    },
+    "end": {
+     "line": 568
+    }
+   },
+   "snippet": {
+    "code": "  id                                             = \"subnet-00000000000000014\"",
+    "start_line": 568
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 220
+    },
+    "end": {
+     "line": 220
+    }
+   },
+   "snippet": {
+    "code": "  arn                                            = \"arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-00000000000000007\"",
+    "start_line": 220
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone\": conflicts with availability_zone_id",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 222
+    },
+    "end": {
+     "line": 222
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone                              = \"eu-west-1b\"",
+    "start_line": 222
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 233
+    },
+    "end": {
+     "line": 233
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block                                = \"\"",
+    "start_line": 233
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 250
+    },
+    "end": {
+     "line": 254
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-db-eu-west-1b\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 250
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone_id\": conflicts with availability_zone",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 223
+    },
+    "end": {
+     "line": 223
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone_id                           = \"euw1-az1\"",
+    "start_line": 223
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"ipv6_cidr_block_association_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 234
+    },
+    "end": {
+     "line": 234
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block_association_id                 = \"\"",
+    "start_line": 234
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"network_firewall_connectivity_type\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 240
+    },
+    "end": {
+     "line": 240
+    }
+   },
+   "snippet": {
+    "code": "  network_firewall_connectivity_type             = \"\"",
+    "start_line": 240
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "enable_lni_at_device_index must not be zero, got 0",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 227
+    },
+    "end": {
+     "line": 227
+    }
+   },
+   "snippet": {
+    "code": "  enable_lni_at_device_index                     = 0",
+    "start_line": 227
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 242
+    },
+    "end": {
+     "line": 242
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                                       = \"123456789012\"",
+    "start_line": 242
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 230
+    },
+    "end": {
+     "line": 230
+    }
+   },
+   "snippet": {
+    "code": "  id                                             = \"subnet-00000000000000007\"",
+    "start_line": 230
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 493
+    },
+    "end": {
+     "line": 493
+    }
+   },
+   "snippet": {
+    "code": "  arn                    = \"arn:aws:ec2:eu-west-1:123456789012:network-acl/acl-00000000000000019\"",
+    "start_line": 493
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 492
+    },
+    "end": {
+     "line": 492
+    }
+   },
+   "snippet": {
+    "code": "resource \"aws_default_network_acl\" \"tfimport_e2e_demo_default\" {",
+    "start_line": 492
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 492
+    },
+    "end": {
+     "line": 492
+    }
+   },
+   "snippet": {
+    "code": "resource \"aws_default_network_acl\" \"tfimport_e2e_demo_default\" {",
+    "start_line": 492
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 492
+    },
+    "end": {
+     "line": 492
+    }
+   },
+   "snippet": {
+    "code": "resource \"aws_default_network_acl\" \"tfimport_e2e_demo_default\" {",
+    "start_line": 492
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 492
+    },
+    "end": {
+     "line": 492
+    }
+   },
+   "snippet": {
+    "code": "resource \"aws_default_network_acl\" \"tfimport_e2e_demo_default\" {",
+    "start_line": 492
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"vpc_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 509
+    },
+    "end": {
+     "line": 509
+    }
+   },
+   "snippet": {
+    "code": "  vpc_id = \"vpc-00000000000000002\"",
+    "start_line": 509
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 496
+    },
+    "end": {
+     "line": 496
+    }
+   },
+   "snippet": {
+    "code": "  owner_id               = \"123456789012\"",
+    "start_line": 496
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 504
+    },
+    "end": {
+     "line": 508
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-default\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 504
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 495
+    },
+    "end": {
+     "line": 495
+    }
+   },
+   "snippet": {
+    "code": "  id                     = \"acl-00000000000000019\"",
+    "start_line": 495
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"gateway_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 447
+    },
+    "end": {
+     "line": 447
+    }
+   },
+   "snippet": {
+    "code": "  gateway_id     = \"\"",
+    "start_line": 447
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"subnet_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 451
+    },
+    "end": {
+     "line": 451
+    }
+   },
+   "snippet": {
+    "code": "  subnet_id      = \"subnet-0000000000000000f\"",
+    "start_line": 451
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 448
+    },
+    "end": {
+     "line": 448
+    }
+   },
+   "snippet": {
+    "code": "  id             = \"rtbassoc-00000000000000015\"",
+    "start_line": 448
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"gateway_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 484
+    },
+    "end": {
+     "line": 484
+    }
+   },
+   "snippet": {
+    "code": "  gateway_id     = \"\"",
+    "start_line": 484
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"subnet_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 488
+    },
+    "end": {
+     "line": 488
+    }
+   },
+   "snippet": {
+    "code": "  subnet_id      = \"subnet-00000000000000004\"",
+    "start_line": 488
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 485
+    },
+    "end": {
+     "line": 485
+    }
+   },
+   "snippet": {
+    "code": "  id             = \"rtbassoc-00000000000000018\"",
+    "start_line": 485
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"gateway_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 673
+    },
+    "end": {
+     "line": 673
+    }
+   },
+   "snippet": {
+    "code": "  gateway_id     = \"\"",
+    "start_line": 673
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"subnet_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 677
+    },
+    "end": {
+     "line": 677
+    }
+   },
+   "snippet": {
+    "code": "  subnet_id      = \"subnet-00000000000000014\"",
+    "start_line": 677
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 674
+    },
+    "end": {
+     "line": 674
+    }
+   },
+   "snippet": {
+    "code": "  id             = \"rtbassoc-0000000000000001b\"",
+    "start_line": 674
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 395
+    },
+    "end": {
+     "line": 399
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-private-eu-west-1a\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 395
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"ipv6_cidr_block_association_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 379
+    },
+    "end": {
+     "line": 379
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block_association_id                 = \"subnet-cidr-assoc-00000000000000012\"",
+    "start_line": 379
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"network_firewall_connectivity_type\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 385
+    },
+    "end": {
+     "line": 385
+    }
+   },
+   "snippet": {
+    "code": "  network_firewall_connectivity_type             = \"\"",
+    "start_line": 385
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone\": conflicts with availability_zone_id",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 367
+    },
+    "end": {
+     "line": 367
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone                              = \"eu-west-1a\"",
+    "start_line": 367
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone_id\": conflicts with availability_zone",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 368
+    },
+    "end": {
+     "line": 368
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone_id                           = \"euw1-az3\"",
+    "start_line": 368
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 387
+    },
+    "end": {
+     "line": 387
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                                       = \"123456789012\"",
+    "start_line": 387
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 365
+    },
+    "end": {
+     "line": 365
+    }
+   },
+   "snippet": {
+    "code": "  arn                                            = \"arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-00000000000000011\"",
+    "start_line": 365
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "enable_lni_at_device_index must not be zero, got 0",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 372
+    },
+    "end": {
+     "line": 372
+    }
+   },
+   "snippet": {
+    "code": "  enable_lni_at_device_index                     = 0",
+    "start_line": 372
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 375
+    },
+    "end": {
+     "line": 375
+    }
+   },
+   "snippet": {
+    "code": "  id                                             = \"subnet-00000000000000011\"",
+    "start_line": 375
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 437
+    },
+    "end": {
+     "line": 441
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-public\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 437
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 405
+    },
+    "end": {
+     "line": 405
+    }
+   },
+   "snippet": {
+    "code": "  arn = \"arn:aws:ec2:eu-west-1:123456789012:network-acl/acl-00000000000000013\"",
+    "start_line": 405
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 406
+    },
+    "end": {
+     "line": 416
+    }
+   },
+   "snippet": {
+    "code": "  egress = [{\n    action          = \"allow\"\n    cidr_block      = \"0.0.0.0/0\"\n    from_port       = 0\n    icmp_code       = 0\n    icmp_type       = 0\n    ipv6_cidr_block = \"\"\n    protocol        = \"-1\"\n    rule_no         = 100\n    to_port         = 0\n  }]",
+    "start_line": 406
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 418
+    },
+    "end": {
+     "line": 428
+    }
+   },
+   "snippet": {
+    "code": "  ingress = [{\n    action          = \"allow\"\n    cidr_block      = \"0.0.0.0/0\"\n    from_port       = 0\n    icmp_code       = 0\n    icmp_type       = 0\n    ipv6_cidr_block = \"\"\n    protocol        = \"-1\"\n    rule_no         = 100\n    to_port         = 0\n  }]",
+    "start_line": 418
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 429
+    },
+    "end": {
+     "line": 429
+    }
+   },
+   "snippet": {
+    "code": "  owner_id   = \"123456789012\"",
+    "start_line": 429
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 417
+    },
+    "end": {
+     "line": 417
+    }
+   },
+   "snippet": {
+    "code": "  id = \"acl-00000000000000013\"",
+    "start_line": 417
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 138
+    },
+    "end": {
+     "line": 138
+    }
+   },
+   "snippet": {
+    "code": "  arn                    = \"arn:aws:ec2:eu-west-1:123456789012:route-table/rtb-00000000000000008\"",
+    "start_line": 138
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 141
+    },
+    "end": {
+     "line": 141
+    }
+   },
+   "snippet": {
+    "code": "  owner_id               = \"123456789012\"",
+    "start_line": 141
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 150
+    },
+    "end": {
+     "line": 154
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-default\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 150
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"vpc_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 155
+    },
+    "end": {
+     "line": 155
+    }
+   },
+   "snippet": {
+    "code": "  vpc_id = \"vpc-00000000000000002\"",
+    "start_line": 155
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 140
+    },
+    "end": {
+     "line": 140
+    }
+   },
+   "snippet": {
+    "code": "  id                     = \"rtb-00000000000000008\"",
+    "start_line": 140
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"default_network_acl_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 727
+    },
+    "end": {
+     "line": 727
+    }
+   },
+   "snippet": {
+    "code": "  default_network_acl_id               = \"acl-00000000000000019\"",
+    "start_line": 727
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"main_route_table_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 743
+    },
+    "end": {
+     "line": 743
+    }
+   },
+   "snippet": {
+    "code": "  main_route_table_id                  = \"rtb-00000000000000008\"",
+    "start_line": 743
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"network_firewall_association\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 744
+    },
+    "end": {
+     "line": 744
+    }
+   },
+   "snippet": {
+    "code": "  network_firewall_association         = []",
+    "start_line": 744
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"assign_generated_ipv6_cidr_block\": conflicts with ipv6_ipam_pool_id",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 725
+    },
+    "end": {
+     "line": 725
+    }
+   },
+   "snippet": {
+    "code": "  assign_generated_ipv6_cidr_block     = true",
+    "start_line": 725
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"default_route_table_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 728
+    },
+    "end": {
+     "line": 728
+    }
+   },
+   "snippet": {
+    "code": "  default_route_table_id               = \"rtb-00000000000000008\"",
+    "start_line": 728
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"default_security_group_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 729
+    },
+    "end": {
+     "line": 729
+    }
+   },
+   "snippet": {
+    "code": "  default_security_group_id            = \"sg-0000000000000000e\"",
+    "start_line": 729
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"dhcp_options_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 730
+    },
+    "end": {
+     "line": 730
+    }
+   },
+   "snippet": {
+    "code": "  dhcp_options_id                      = \"dopt-00000000000000005\"",
+    "start_line": 730
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"ipv6_association_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 738
+    },
+    "end": {
+     "line": 738
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_association_id                  = \"vpc-cidr-assoc-0000000000000001c\"",
+    "start_line": 738
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"ipv6_cidr_block\": conflicts with ipv6_netmask_length",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 739
+    },
+    "end": {
+     "line": 739
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block                      = \"2001:db8:1234:1a00::/56\"",
+    "start_line": 739
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"ipv6_ipam_pool_id\": conflicts with assign_generated_ipv6_cidr_block",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 741
+    },
+    "end": {
+     "line": 741
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_ipam_pool_id                    = \"\"",
+    "start_line": 741
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"ipv6_netmask_length\": conflicts with ipv6_cidr_block",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 742
+    },
+    "end": {
+     "line": 742
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_netmask_length                  = 0",
+    "start_line": 742
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 745
+    },
+    "end": {
+     "line": 745
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                             = \"123456789012\"",
+    "start_line": 745
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 752
+    },
+    "end": {
+     "line": 756
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 752
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 724
+    },
+    "end": {
+     "line": 724
+    }
+   },
+   "snippet": {
+    "code": "  arn                                  = \"arn:aws:ec2:eu-west-1:123456789012:vpc/vpc-00000000000000002\"",
+    "start_line": 724
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 734
+    },
+    "end": {
+     "line": 734
+    }
+   },
+   "snippet": {
+    "code": "  id                                   = \"vpc-00000000000000002\"",
+    "start_line": 734
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 49
+    },
+    "end": {
+     "line": 53
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-private\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 49
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 23
+    },
+    "end": {
+     "line": 23
+    }
+   },
+   "snippet": {
+    "code": "  arn              = \"arn:aws:ec2:eu-west-1:123456789012:route-table/rtb-00000000000000003\"",
+    "start_line": 23
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 25
+    },
+    "end": {
+     "line": 25
+    }
+   },
+   "snippet": {
+    "code": "  owner_id         = \"123456789012\"",
+    "start_line": 25
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 28
+    },
+    "end": {
+     "line": 43
+    }
+   },
+   "snippet": {
+    "code": "  route = [{\n    carrier_gateway_id         = \"\"\n    cidr_block                 = \"\"\n    core_network_arn           = \"\"\n    destination_prefix_list_id = \"\"\n    egress_only_gateway_id     = \"eigw-00000000000000001\"\n    gateway_id                 = \"\"\n    ipv6_cidr_block            = \"::/0\"\n    local_gateway_id           = \"\"\n    nat_gateway_id             = \"\"\n    network_interface_id       = \"\"\n    odb_network_arn            = \"\"\n    transit_gateway_id         = \"\"\n    vpc_endpoint_id            = \"\"\n    vpc_peering_connection_id  = \"\"\n  }]",
+    "start_line": 28
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 24
+    },
+    "end": {
+     "line": 24
+    }
+   },
+   "snippet": {
+    "code": "  id               = \"rtb-00000000000000003\"",
+    "start_line": 24
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 13
+    },
+    "end": {
+     "line": 17
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 13
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 6
+    },
+    "end": {
+     "line": 6
+    }
+   },
+   "snippet": {
+    "code": "  id     = \"eigw-00000000000000001\"",
+    "start_line": 6
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"subnet_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 133
+    },
+    "end": {
+     "line": 133
+    }
+   },
+   "snippet": {
+    "code": "  subnet_id      = \"subnet-00000000000000007\"",
+    "start_line": 133
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"gateway_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 129
+    },
+    "end": {
+     "line": 129
+    }
+   },
+   "snippet": {
+    "code": "  gateway_id     = \"\"",
+    "start_line": 129
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 130
+    },
+    "end": {
+     "line": 130
+    }
+   },
+   "snippet": {
+    "code": "  id             = \"rtbassoc-00000000000000006\"",
+    "start_line": 130
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"subnet_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 479
+    },
+    "end": {
+     "line": 479
+    }
+   },
+   "snippet": {
+    "code": "  subnet_id      = \"subnet-00000000000000011\"",
+    "start_line": 479
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"gateway_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 475
+    },
+    "end": {
+     "line": 475
+    }
+   },
+   "snippet": {
+    "code": "  gateway_id     = \"\"",
+    "start_line": 475
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 476
+    },
+    "end": {
+     "line": 476
+    }
+   },
+   "snippet": {
+    "code": "  id             = \"rtbassoc-00000000000000017\"",
+    "start_line": 476
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 260
+    },
+    "end": {
+     "line": 260
+    }
+   },
+   "snippet": {
+    "code": "  arn                                            = \"arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-0000000000000000b\"",
+    "start_line": 260
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"ipv6_cidr_block_association_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 274
+    },
+    "end": {
+     "line": 274
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block_association_id                 = \"subnet-cidr-assoc-0000000000000000d\"",
+    "start_line": 274
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 290
+    },
+    "end": {
+     "line": 294
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-public-eu-west-1b\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 290
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"network_firewall_connectivity_type\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 280
+    },
+    "end": {
+     "line": 280
+    }
+   },
+   "snippet": {
+    "code": "  network_firewall_connectivity_type             = \"\"",
+    "start_line": 280
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 282
+    },
+    "end": {
+     "line": 282
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                                       = \"123456789012\"",
+    "start_line": 282
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone\": conflicts with availability_zone_id",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 262
+    },
+    "end": {
+     "line": 262
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone                              = \"eu-west-1b\"",
+    "start_line": 262
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "enable_lni_at_device_index must not be zero, got 0",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 267
+    },
+    "end": {
+     "line": 267
+    }
+   },
+   "snippet": {
+    "code": "  enable_lni_at_device_index                     = 0",
+    "start_line": 267
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone_id\": conflicts with availability_zone",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 263
+    },
+    "end": {
+     "line": 263
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone_id                           = \"euw1-az1\"",
+    "start_line": 263
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 270
+    },
+    "end": {
+     "line": 270
+    }
+   },
+   "snippet": {
+    "code": "  id                                             = \"subnet-0000000000000000b\"",
+    "start_line": 270
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 657
+    },
+    "end": {
+     "line": 657
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                          = \"123456789012\"",
+    "start_line": 657
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 664
+    },
+    "end": {
+     "line": 668
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 664
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 649
+    },
+    "end": {
+     "line": 649
+    }
+   },
+   "snippet": {
+    "code": "  arn                               = \"arn:aws:ec2:eu-west-1:123456789012:dhcp-options/dopt-00000000000000005\"",
+    "start_line": 649
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 652
+    },
+    "end": {
+     "line": 652
+    }
+   },
+   "snippet": {
+    "code": "  id                                = \"dopt-00000000000000005\"",
+    "start_line": 652
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 603
+    },
+    "end": {
+     "line": 633
+    }
+   },
+   "snippet": {
+    "code": "  route = [{\n    carrier_gateway_id         = \"\"\n    cidr_block                 = \"\"\n    core_network_arn           = \"\"\n    destination_prefix_list_id = \"\"\n    egress_only_gateway_id     = \"\"\n    gateway_id                 = \"igw-00000000000000016\"\n    ipv6_cidr_block            = \"::/0\"\n    local_gateway_id           = \"\"\n    nat_gateway_id             = \"\"\n    network_interface_id       = \"\"\n    odb_network_arn            = \"\"\n    transit_gateway_id         = \"\"\n    vpc_endpoint_id            = \"\"\n    vpc_peering_connection_id  = \"\"\n    }, {\n    carrier_gateway_id         = \"\"\n    cidr_block                 = \"0.0.0.0/0\"\n    core_network_arn           = \"\"\n    destination_prefix_list_id = \"\"\n    egress_only_gateway_id     = \"\"\n    gateway_id                 = \"igw-00000000000000016\"\n    ipv6_cidr_block            = \"\"\n    local_gateway_id           = \"\"\n    nat_gateway_id             = \"\"\n    network_interface_id       = \"\"\n    odb_network_arn            = \"\"\n    transit_gateway_id         = \"\"\n    vpc_endpoint_id            = \"\"\n    vpc_peering_connection_id  = \"\"\n  }]",
+    "start_line": 603
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 603
+    },
+    "end": {
+     "line": 633
+    }
+   },
+   "snippet": {
+    "code": "  route = [{\n    carrier_gateway_id         = \"\"\n    cidr_block                 = \"\"\n    core_network_arn           = \"\"\n    destination_prefix_list_id = \"\"\n    egress_only_gateway_id     = \"\"\n    gateway_id                 = \"igw-00000000000000016\"\n    ipv6_cidr_block            = \"::/0\"\n    local_gateway_id           = \"\"\n    nat_gateway_id             = \"\"\n    network_interface_id       = \"\"\n    odb_network_arn            = \"\"\n    transit_gateway_id         = \"\"\n    vpc_endpoint_id            = \"\"\n    vpc_peering_connection_id  = \"\"\n    }, {\n    carrier_gateway_id         = \"\"\n    cidr_block                 = \"0.0.0.0/0\"\n    core_network_arn           = \"\"\n    destination_prefix_list_id = \"\"\n    egress_only_gateway_id     = \"\"\n    gateway_id                 = \"igw-00000000000000016\"\n    ipv6_cidr_block            = \"\"\n    local_gateway_id           = \"\"\n    nat_gateway_id             = \"\"\n    network_interface_id       = \"\"\n    odb_network_arn            = \"\"\n    transit_gateway_id         = \"\"\n    vpc_endpoint_id            = \"\"\n    vpc_peering_connection_id  = \"\"\n  }]",
+    "start_line": 603
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 639
+    },
+    "end": {
+     "line": 643
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-public\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 639
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 598
+    },
+    "end": {
+     "line": 598
+    }
+   },
+   "snippet": {
+    "code": "  arn              = \"arn:aws:ec2:eu-west-1:123456789012:route-table/rtb-0000000000000000a\"",
+    "start_line": 598
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 600
+    },
+    "end": {
+     "line": 600
+    }
+   },
+   "snippet": {
+    "code": "  owner_id         = \"123456789012\"",
+    "start_line": 600
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 599
+    },
+    "end": {
+     "line": 599
+    }
+   },
+   "snippet": {
+    "code": "  id               = \"rtb-0000000000000000a\"",
+    "start_line": 599
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name\": conflicts with name_prefix",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 64
+    },
+    "end": {
+     "line": 64
+    }
+   },
+   "snippet": {
+    "code": "  name                        = \"/aws/vpc-flow-log/tfimport-e2e-demo\"",
+    "start_line": 64
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name_prefix\": conflicts with name",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 65
+    },
+    "end": {
+     "line": 65
+    }
+   },
+   "snippet": {
+    "code": "  name_prefix                 = \"\"",
+    "start_line": 65
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 73
+    },
+    "end": {
+     "line": 76
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 73
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 59
+    },
+    "end": {
+     "line": 59
+    }
+   },
+   "snippet": {
+    "code": "  arn                         = \"arn:aws:logs:eu-west-1:123456789012:log-group:/aws/vpc-flow-log/tfimport-e2e-demo\"",
+    "start_line": 59
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 61
+    },
+    "end": {
+     "line": 61
+    }
+   },
+   "snippet": {
+    "code": "  id                          = \"/aws/vpc-flow-log/tfimport-e2e-demo\"",
+    "start_line": 61
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"supported_network_types\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 167
+    },
+    "end": {
+     "line": 167
+    }
+   },
+   "snippet": {
+    "code": "  supported_network_types = [\"IPV4\"]",
+    "start_line": 167
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 173
+    },
+    "end": {
+     "line": 177
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 173
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"vpc_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 178
+    },
+    "end": {
+     "line": 178
+    }
+   },
+   "snippet": {
+    "code": "  vpc_id = \"vpc-00000000000000002\"",
+    "start_line": 178
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 160
+    },
+    "end": {
+     "line": 160
+    }
+   },
+   "snippet": {
+    "code": "  arn                     = \"arn:aws:rds:eu-west-1:123456789012:subgrp:tfimport-e2e-demo\"",
+    "start_line": 160
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name\": conflicts with name_prefix",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 163
+    },
+    "end": {
+     "line": 163
+    }
+   },
+   "snippet": {
+    "code": "  name                    = \"tfimport-e2e-demo\"",
+    "start_line": 163
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name_prefix\": conflicts with name",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 164
+    },
+    "end": {
+     "line": 164
+    }
+   },
+   "snippet": {
+    "code": "  name_prefix             = \"\"",
+    "start_line": 164
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 162
+    },
+    "end": {
+     "line": 162
+    }
+   },
+   "snippet": {
+    "code": "  id                      = \"tfimport-e2e-demo\"",
+    "start_line": 162
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 355
+    },
+    "end": {
+     "line": 359
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-private-eu-west-1b\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 355
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone_id\": conflicts with availability_zone",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 328
+    },
+    "end": {
+     "line": 328
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone_id                           = \"euw1-az1\"",
+    "start_line": 328
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "enable_lni_at_device_index must not be zero, got 0",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 332
+    },
+    "end": {
+     "line": 332
+    }
+   },
+   "snippet": {
+    "code": "  enable_lni_at_device_index                     = 0",
+    "start_line": 332
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"network_firewall_connectivity_type\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 345
+    },
+    "end": {
+     "line": 345
+    }
+   },
+   "snippet": {
+    "code": "  network_firewall_connectivity_type             = \"\"",
+    "start_line": 345
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone\": conflicts with availability_zone_id",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 327
+    },
+    "end": {
+     "line": 327
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone                              = \"eu-west-1b\"",
+    "start_line": 327
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 325
+    },
+    "end": {
+     "line": 325
+    }
+   },
+   "snippet": {
+    "code": "  arn                                            = \"arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-0000000000000000f\"",
+    "start_line": 325
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"ipv6_cidr_block_association_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 339
+    },
+    "end": {
+     "line": 339
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block_association_id                 = \"subnet-cidr-assoc-00000000000000010\"",
+    "start_line": 339
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 347
+    },
+    "end": {
+     "line": 347
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                                       = \"123456789012\"",
+    "start_line": 347
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 335
+    },
+    "end": {
+     "line": 335
+    }
+   },
+   "snippet": {
+    "code": "  id                                             = \"subnet-0000000000000000f\"",
+    "start_line": 335
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name_prefix\": conflicts with name",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 779
+    },
+    "end": {
+     "line": 779
+    }
+   },
+   "snippet": {
+    "code": "  name_prefix           = \"\"",
+    "start_line": 779
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"unique_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 790
+    },
+    "end": {
+     "line": 790
+    }
+   },
+   "snippet": {
+    "code": "  unique_id = \"AROAEXAMPLEEXAMPLE001\"",
+    "start_line": 790
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 761
+    },
+    "end": {
+     "line": 761
+    }
+   },
+   "snippet": {
+    "code": "  arn = \"arn:aws:iam::123456789012:role/tfimport-e2e-demo\"",
+    "start_line": 761
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"create_date\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 773
+    },
+    "end": {
+     "line": 773
+    }
+   },
+   "snippet": {
+    "code": "  create_date           = \"2026-12-14T10:44:24Z\"",
+    "start_line": 773
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"name\": conflicts with name_prefix",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 778
+    },
+    "end": {
+     "line": 778
+    }
+   },
+   "snippet": {
+    "code": "  name                  = \"tfimport-e2e-demo\"",
+    "start_line": 778
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 786
+    },
+    "end": {
+     "line": 789
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 786
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 776
+    },
+    "end": {
+     "line": 776
+    }
+   },
+   "snippet": {
+    "code": "  id                    = \"tfimport-e2e-demo\"",
+    "start_line": 776
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "\"\" is not a valid CIDR block: invalid CIDR address: ",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 94
+    },
+    "end": {
+     "line": 94
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block                                = \"\"",
+    "start_line": 94
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 81
+    },
+    "end": {
+     "line": 81
+    }
+   },
+   "snippet": {
+    "code": "  arn                                            = \"arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-00000000000000004\"",
+    "start_line": 81
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"ipv6_cidr_block_association_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 95
+    },
+    "end": {
+     "line": 95
+    }
+   },
+   "snippet": {
+    "code": "  ipv6_cidr_block_association_id                 = \"\"",
+    "start_line": 95
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"network_firewall_connectivity_type\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 101
+    },
+    "end": {
+     "line": 101
+    }
+   },
+   "snippet": {
+    "code": "  network_firewall_connectivity_type             = \"\"",
+    "start_line": 101
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone\": conflicts with availability_zone_id",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 83
+    },
+    "end": {
+     "line": 83
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone                              = \"eu-west-1a\"",
+    "start_line": 83
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Conflicting configuration arguments",
+   "detail": "\"availability_zone_id\": conflicts with availability_zone",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 84
+    },
+    "end": {
+     "line": 84
+    }
+   },
+   "snippet": {
+    "code": "  availability_zone_id                           = \"euw1-az3\"",
+    "start_line": 84
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"owner_id\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 103
+    },
+    "end": {
+     "line": 103
+    }
+   },
+   "snippet": {
+    "code": "  owner_id                                       = \"123456789012\"",
+    "start_line": 103
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 111
+    },
+    "end": {
+     "line": 115
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    Name    = \"tfimport-e2e-demo-db-eu-west-1a\"\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 111
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "enable_lni_at_device_index must not be zero, got 0",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 88
+    },
+    "end": {
+     "line": 88
+    }
+   },
+   "snippet": {
+    "code": "  enable_lni_at_device_index                     = 0",
+    "start_line": 88
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 91
+    },
+    "end": {
+     "line": 91
+    }
+   },
+   "snippet": {
+    "code": "  id                                             = \"subnet-00000000000000004\"",
+    "start_line": 91
+   }
+  },
+  {
+   "severity": "warning",
+   "summary": "Argument is computed",
+   "detail": "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 208
+    },
+    "end": {
+     "line": 211
+    }
+   },
+   "snippet": {
+    "code": "  tags_all = {\n    purpose = \"tfimport-e2e\"\n    run     = \"demo\"\n  }",
+    "start_line": 208
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Value for unconfigurable attribute",
+   "detail": "Can't configure a value for \"arn\": its value will be decided automatically based on the result of applying this configuration.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 192
+    },
+    "end": {
+     "line": 192
+    }
+   },
+   "snippet": {
+    "code": "  arn                        = \"arn:aws:ec2:eu-west-1:123456789012:vpc-flow-log/fl-0000000000000000c\"",
+    "start_line": 192
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 196
+    },
+    "end": {
+     "line": 196
+    }
+   },
+   "snippet": {
+    "code": "  id                         = \"fl-0000000000000000c\"",
+    "start_line": 196
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"subnet_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 187
+    },
+    "end": {
+     "line": 187
+    }
+   },
+   "snippet": {
+    "code": "  subnet_id      = \"subnet-0000000000000000b\"",
+    "start_line": 187
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid combination of arguments",
+   "detail": "\"gateway_id\": only one of `gateway_id,subnet_id` can be specified, but `gateway_id,subnet_id` were specified.",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 183
+    },
+    "end": {
+     "line": 183
+    }
+   },
+   "snippet": {
+    "code": "  gateway_id     = \"\"",
+    "start_line": 183
+   }
+  },
+  {
+   "severity": "error",
+   "summary": "Invalid or unknown key",
+   "detail": "",
+   "range": {
+    "filename": "generated.tf",
+    "start": {
+     "line": 184
+    },
+    "end": {
+     "line": 184
+    }
+   },
+   "snippet": {
+    "code": "  id             = \"rtbassoc-00000000000000009\"",
+    "start_line": 184
+   }
+  }
+ ]
+}

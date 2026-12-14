@@ -14,10 +14,11 @@ names from the previous imports file, so generated or cleaned config still match
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import re
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +60,17 @@ def _state_resources(module: dict[str, Any]) -> Iterable[dict[str, Any]]:
         yield from _state_resources(child)
 
 
+# Types whose import ID is not one of the plain attributes checked in managed_ids.
+STATE_IMPORT_IDS: dict[str, Callable[[dict[str, Any]], str]] = {
+    "aws_default_route_table": lambda v: v["vpc_id"],
+    "aws_iam_role_policy_attachment": lambda v: f"{v['role']}/{v['policy_arn']}",
+    "aws_route_table_association": lambda v: (
+        f"{v.get('subnet_id') or v['gateway_id']}/{v['route_table_id']}"
+    ),
+    "aws_vpc_dhcp_options_association": lambda v: v["vpc_id"],
+}
+
+
 def managed_ids(state: dict[str, Any]) -> set[tuple[str, str]]:
     """(tf_type, identifier) pairs already in state, from `terraform show -json`."""
     root = state.get("values", {}).get("root_module", {})
@@ -70,6 +82,9 @@ def managed_ids(state: dict[str, Any]) -> set[tuple[str, str]]:
             value = res.get("values", {}).get(key)
             if isinstance(value, str) and value:
                 found.add((res["type"], value))
+        if import_id := STATE_IMPORT_IDS.get(res["type"]):
+            with contextlib.suppress(KeyError):
+                found.add((res["type"], import_id(res.get("values", {}))))
     return found
 
 

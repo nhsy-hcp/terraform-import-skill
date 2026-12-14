@@ -274,13 +274,51 @@ def _is_current(diag: dict[str, Any], lines: Sequence[str], index: int, name: st
     return bool(named) and _leaf(named.group(1)) == name
 
 
+def redundant_attrs(
+    text: str, redundant_if: dict[str, dict[str, dict[str, str]]]
+) -> dict[int, str]:
+    """Line index -> `address.attribute` of attributes another one makes redundant."""
+    lines = text.splitlines()
+    found: dict[int, str] = {}
+    for rtype, name, start, end in _resource_bodies(lines):
+        rules = redundant_if.get(rtype)
+        if not rules:
+            continue
+        attrs = dict(_top_level_attrs(lines[start:end]))
+        for key, others in rules.items():
+            if key not in attrs or attrs[key] in EMPTY_VALUES:
+                continue
+            if any(
+                attrs.get(other, "null") not in EMPTY_VALUES
+                if want == "*"
+                else attrs.get(other) == want
+                for other, want in others.items()
+            ):
+                at = next(
+                    i
+                    for i in range(start, end)
+                    if (m := ATTR_RE.match(lines[i])) and m.group(1) == key
+                )
+                found[at] = f"{rtype}.{name}.{key}"
+    return found
+
+
 def apply_diagnostics(
-    text: str, diagnostics: Sequence[dict[str, Any]], filename: str
+    text: str,
+    diagnostics: Sequence[dict[str, Any]],
+    filename: str,
+    redundant: dict[int, str] | None = None,
 ) -> tuple[str, dict[str, list[str]]]:
-    """Act on `terraform validate -json` diagnostics that point at lines of `text`."""
+    """Act on `terraform validate -json` diagnostics that point at lines of `text`.
+
+    Lines in `redundant` are dropped; diagnostics about them are already settled.
+    """
     lines = text.splitlines()
     report = empty_report()
+    redundant = redundant or {}
     drop: set[int] = set()
+    for index in redundant:
+        drop.update(range(index, _attr_span(lines, index)))
     removed: set[tuple[int, str]] = set()  # (enclosing block line, attribute) dropped as empty
     conflicts: list[tuple[str, int, str, str, str]] = []
     for diag in diagnostics:
@@ -296,8 +334,25 @@ def apply_diagnostics(
             continue
         address = _address_at(lines, index)
         attr = ATTR_RE.match(lines[index])
+        if index in redundant and attr and _is_current(diag, lines, index, attr.group(1)):
+            continue
         if summary == DEPRECATED_SUMMARY:
             report["deprecated"].append(f"{address}: {' '.join(detail.split())}")
+            continue
+        if (
+            summary not in DROP_SUMMARIES
+            and summary != CONFLICT_SUMMARY
+            and diag.get("severity") == "error"
+            and attr
+            and attr.group(2) in EMPTY_VALUES
+            and _is_current(diag, lines, index, attr.group(1))
+        ):
+            # e.g. `ipv6_cidr_block = ""` is not a valid CIDR block: the generator wrote out
+            # an unset value that the provider does not accept back
+            drop.update(range(index, _attr_span(lines, index)))
+            report["removed_by_diagnostics"].append(
+                f"{address}.{attr.group(1)} (empty value rejected: {summary.strip(' :')})"
+            )
             continue
         if summary not in DROP_SUMMARIES and summary != CONFLICT_SUMMARY:
             report["unhandled"].append(f"{address} line {line_no}: {summary}")
@@ -318,8 +373,9 @@ def apply_diagnostics(
             partner = _leaf(m.group(2)) if m else ""
             conflicts.append((address, block, name, partner, detail))
     for address, block, name, partner, detail in conflicts:
-        # Resolved when the other side, in the same block, was empty and got dropped.
-        if (block, partner) not in removed:
+        # Resolved when the other side, in the same block, was empty and got dropped, or is
+        # redundant.
+        if (block, partner) not in removed and f"{address}.{partner}" not in redundant.values():
             text_ = f"{name} conflicts with {partner}" if partner else detail
             report["conflicts"].append(f"{address}: {text_}")
     kept = [line for i, line in enumerate(lines) if i not in drop]
@@ -359,17 +415,21 @@ def clean(
     rules = load_rules() if rules is None else dict(rules)
     ref_from: dict[str, dict[str, str]] = rules.pop("_ref_from", {})
     ref_attrs = rules.pop("_ref_attrs", {})
+    shared = set(rules.pop("_shared_import_id", []))
+    redundant_if = rules.pop("_redundant_if", {})
+    null_empty: dict[str, list[str]] = rules.pop("_null_empty", {})
     # parents first, so an import ID shared with companions refers to the parent
-    parents_first = sorted(imports, key=lambda imp: imp[0] in ref_from)
+    parents_first = sorted(
+        (imp for imp in imports if imp[0] not in shared), key=lambda imp: imp[0] in ref_from
+    )
     refs = reference_map(parents_first, ref_attrs)
     # for `_ref_from` attributes the parent type is known: look it up by (type, ID), so a
     # same-named resource of another type ("prod" cluster, "prod" role) cannot win
     typed_refs = {(t, i): reference_map([(t, n, i)], ref_attrs)[i] for t, n, i in imports}
     replaced_by: dict[str, dict[str, str]] = rules.pop("_replaced_by", {})
-    report = empty_report()
-    if diagnostics:
-        # Line numbers refer to the file as validated, so this runs first.
-        text, report = apply_diagnostics(text, diagnostics, filename)
+    # Line numbers refer to the file as validated, so this runs first.
+    redundant = redundant_attrs(text, redundant_if)
+    text, report = apply_diagnostics(text, diagnostics, filename, redundant)
     text, by_companion = drop_replaced(text, imports, replaced_by, ref_from)
     gone = {entry.split(" (managed by", 1)[0] for entry in by_companion}
     report["deprecated"] = [
@@ -378,7 +438,7 @@ def clean(
     summary: dict[str, Any] = {
         **report,
         "removed_null": 0,
-        "removed_by_rule": by_companion,
+        "removed_by_rule": by_companion + [f"{a} (redundant)" for a in redundant.values()],
         "references": [],
         "candidates": [],
         "sensitive": [],
@@ -411,6 +471,12 @@ def clean(
         in_expression = any(not is_block for _, is_block in stack)
         key: str | None = None
         is_block_header = False
+        if (
+            stack
+            and stack[0][0] in null_empty.get(resource_type, [])
+            and line.rstrip().endswith('= ""')
+        ):
+            line = line.rstrip()[:-2] + "null"  # dropped below when in a nested block
         if attr := ATTR_RE.match(line):
             key, value = attr.group(1), attr.group(2)
             if value.endswith("# sensitive"):

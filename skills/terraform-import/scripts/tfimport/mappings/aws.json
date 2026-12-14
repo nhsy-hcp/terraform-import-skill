@@ -58,5 +58,15 @@
   },
   "secretsmanager:secret": {"tf_type": "aws_secretsmanager_secret", "import_id": "{arn}"},
   "sns:topic": {"tf_type": "aws_sns_topic", "import_id": "{arn}"},
-  "sqs:queue": {"tf_type": "aws_sqs_queue", "import_id": "https://sqs.{region}.{domain}/{account}/{id}"}
+  "sqs:queue": {"tf_type": "aws_sqs_queue", "import_id": "https://sqs.{region}.{domain}/{account}/{id}"},
+  "ec2:dhcp-options": {"tf_type": "aws_vpc_dhcp_options", "import_id": "{id}"},
+  "ec2:dhcp-options-association": {"tf_type": "aws_vpc_dhcp_options_association", "import_id": "{id}"},
+  "ec2:egress-only-internet-gateway": {"tf_type": "aws_egress_only_internet_gateway", "import_id": "{id}"},
+  "ec2:network-acl": {"tf_type": "aws_network_acl", "import_id": "{id}"},
+  "ec2:network-acl/default": {"tf_type": "aws_default_network_acl", "import_id": "{id}"},
+  "ec2:route-table-association": {"tf_type": "aws_route_table_association", "import_id": "{id}"},
+  "ec2:route-table/main": {"tf_type": "aws_default_route_table", "import_id": "{vpc_id}"},
+  "ec2:security-group/default": {"tf_type": "aws_default_security_group", "import_id": "{id}"},
+  "ec2:vpc-flow-log": {"tf_type": "aws_flow_log", "import_id": "{id}"},
+  "rds:subgrp": {"tf_type": "aws_db_subnet_group", "import_id": "{id}"}
 }

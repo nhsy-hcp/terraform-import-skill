@@ -166,3 +166,26 @@ def test_bad_state_input_is_a_message(tmp_path, monkeypatch):
     mapped.write_text(json.dumps({"mapped": []}))
     with pytest.raises(SystemExit, match="not `terraform show -json` output"):
         g.main([str(mapped), "--dir", str(tmp_path), "--state-json", "-"])
+
+
+def test_managed_ids_cover_types_whose_import_id_is_not_their_id():
+    values = {
+        "aws_default_route_table": {"id": "rtb-1", "vpc_id": "vpc-1"},
+        "aws_vpc_dhcp_options_association": {"id": "dopt-1-vpc-1", "vpc_id": "vpc-1"},
+        "aws_iam_role_policy_attachment": {"id": "x", "role": "app", "policy_arn": "arn:p"},
+    }
+    resources = [{"mode": "managed", "type": t, "values": v} for t, v in values.items()]
+    for target in ({"subnet_id": "subnet-1"}, {"subnet_id": "", "gateway_id": "igw-1"}):
+        assoc = {"id": "rtbassoc-1", "route_table_id": "rtb-2", **target}
+        resources.append(
+            {"mode": "managed", "type": "aws_route_table_association", "values": assoc}
+        )
+    resources.append({"mode": "managed", "type": "aws_default_route_table", "values": {}})
+    ids = g.managed_ids({"values": {"root_module": {"resources": resources}}})
+    assert {
+        ("aws_default_route_table", "vpc-1"),
+        ("aws_vpc_dhcp_options_association", "vpc-1"),
+        ("aws_iam_role_policy_attachment", "app/arn:p"),
+        ("aws_route_table_association", "subnet-1/rtb-2"),
+        ("aws_route_table_association", "igw-1/rtb-2"),
+    } <= ids
