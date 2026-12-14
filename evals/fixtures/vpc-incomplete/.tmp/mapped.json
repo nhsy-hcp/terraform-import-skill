@@ -1,0 +1,235 @@
+{
+  "mapped": [
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:vpc/vpc-0a1b2c3d4e5f60001",
+        "domain": "amazonaws.com",
+        "leaf": "vpc-0a1b2c3d4e5f60001",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "vpc-0a1b2c3d4e5f60001",
+      "import_id": "vpc-0a1b2c3d4e5f60001",
+      "name": "shop",
+      "native_type": "ec2:vpc",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop",
+        "env": "prod"
+      },
+      "tf_type": "aws_vpc"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:internet-gateway/igw-0a1b2c3d4e5f60051",
+        "domain": "amazonaws.com",
+        "leaf": "igw-0a1b2c3d4e5f60051",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "igw-0a1b2c3d4e5f60051",
+      "import_id": "igw-0a1b2c3d4e5f60051",
+      "name": "shop",
+      "native_type": "ec2:internet-gateway",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop",
+        "env": "prod"
+      },
+      "tf_type": "aws_internet_gateway"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-0a1b2c3d4e5f60011",
+        "domain": "amazonaws.com",
+        "in_vpc": "vpc-0a1b2c3d4e5f60001",
+        "leaf": "subnet-0a1b2c3d4e5f60011",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "subnet-0a1b2c3d4e5f60011",
+      "import_id": "subnet-0a1b2c3d4e5f60011",
+      "name": "shop-public-a",
+      "native_type": "ec2:subnet",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-public-a",
+        "env": "prod"
+      },
+      "tf_type": "aws_subnet"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-0a1b2c3d4e5f60012",
+        "domain": "amazonaws.com",
+        "in_vpc": "vpc-0a1b2c3d4e5f60001",
+        "leaf": "subnet-0a1b2c3d4e5f60012",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "subnet-0a1b2c3d4e5f60012",
+      "import_id": "subnet-0a1b2c3d4e5f60012",
+      "name": "shop-private-a",
+      "native_type": "ec2:subnet",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-private-a",
+        "env": "prod"
+      },
+      "tf_type": "aws_subnet"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:security-group/sg-0a1b2c3d4e5f60021",
+        "domain": "amazonaws.com",
+        "leaf": "sg-0a1b2c3d4e5f60021",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "sg-0a1b2c3d4e5f60021",
+      "import_id": "sg-0a1b2c3d4e5f60021",
+      "name": "shop-default",
+      "native_type": "ec2:security-group",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-default",
+        "env": "prod"
+      },
+      "tf_type": "aws_security_group"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:security-group/sg-0a1b2c3d4e5f60022",
+        "domain": "amazonaws.com",
+        "leaf": "sg-0a1b2c3d4e5f60022",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "sg-0a1b2c3d4e5f60022",
+      "import_id": "sg-0a1b2c3d4e5f60022",
+      "name": "shop-web",
+      "native_type": "ec2:security-group",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-web",
+        "env": "prod"
+      },
+      "tf_type": "aws_security_group"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:network-acl/acl-0a1b2c3d4e5f60031",
+        "domain": "amazonaws.com",
+        "leaf": "acl-0a1b2c3d4e5f60031",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "acl-0a1b2c3d4e5f60031",
+      "import_id": "acl-0a1b2c3d4e5f60031",
+      "name": "shop-default",
+      "native_type": "ec2:network-acl",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-default",
+        "env": "prod"
+      },
+      "tf_type": "aws_network_acl"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:network-acl/acl-0a1b2c3d4e5f60032",
+        "domain": "amazonaws.com",
+        "leaf": "acl-0a1b2c3d4e5f60032",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "acl-0a1b2c3d4e5f60032",
+      "import_id": "acl-0a1b2c3d4e5f60032",
+      "name": "shop-public",
+      "native_type": "ec2:network-acl",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-public",
+        "env": "prod"
+      },
+      "tf_type": "aws_network_acl"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:route-table/rtb-0a1b2c3d4e5f60041",
+        "domain": "amazonaws.com",
+        "leaf": "rtb-0a1b2c3d4e5f60041",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "rtb-0a1b2c3d4e5f60041",
+      "import_id": "rtb-0a1b2c3d4e5f60041",
+      "name": "shop-main",
+      "native_type": "ec2:route-table",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-main",
+        "env": "prod"
+      },
+      "tf_type": "aws_route_table"
+    },
+    {
+      "attributes": {
+        "account": "123456789012",
+        "arn": "arn:aws:ec2:eu-west-1:123456789012:route-table/rtb-0a1b2c3d4e5f60042",
+        "domain": "amazonaws.com",
+        "leaf": "rtb-0a1b2c3d4e5f60042",
+        "partition": "aws"
+      },
+      "cloud": "aws",
+      "id": "rtb-0a1b2c3d4e5f60042",
+      "import_id": "rtb-0a1b2c3d4e5f60042",
+      "name": "shop-public",
+      "native_type": "ec2:route-table",
+      "region": "eu-west-1",
+      "tags": {
+        "Name": "shop-public",
+        "env": "prod"
+      },
+      "tf_type": "aws_route_table"
+    },
+    {
+      "attributes": {
+        "direction": "ingress",
+        "parent": "sg-0a1b2c3d4e5f60022"
+      },
+      "cloud": "aws",
+      "id": "sgr-0a1b2c3d4e5f60071",
+      "import_id": "sgr-0a1b2c3d4e5f60071",
+      "name": "shop-web-ingress-tcp-443",
+      "native_type": "ec2:security-group-rule",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_vpc_security_group_ingress_rule"
+    },
+    {
+      "attributes": {
+        "direction": "egress",
+        "parent": "sg-0a1b2c3d4e5f60022"
+      },
+      "cloud": "aws",
+      "id": "sgr-0a1b2c3d4e5f60072",
+      "import_id": "sgr-0a1b2c3d4e5f60072",
+      "name": "shop-web-egress-all",
+      "native_type": "ec2:security-group-rule",
+      "region": "eu-west-1",
+      "tags": {},
+      "tf_type": "aws_vpc_security_group_egress_rule"
+    }
+  ],
+  "unmapped": []
+}

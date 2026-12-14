@@ -140,13 +140,15 @@ task clean     # remove .tmp/, dist/, evals/results/ and caches
 ```
 
 - Tests run entirely from fixtures in [`tests/fixtures/`](tests/fixtures/): saved CLI output per cloud, generated config, and a scrubbed `validate -json` from a live S3 import. Fixtures use synthetic IDs only. `tests/fixtures/` and `evals/fixtures/` are excluded from `terraform fmt` because their files are compared byte for byte or line by line.
-- Skill evals: `task eval` runs the [`claude plugin eval`](evals/) suite, seven offline cases (no shell, no cloud access, fixtures staged by `scaffold.sh`):
+- Skill evals: `task eval` runs the [`claude plugin eval`](evals/) suite, nine offline cases (no shell, no cloud access, fixtures staged by `scaffold.sh`):
   - `trigger-import` and `no-trigger-authoring`: the skill fires for importing existing resources, and not for writing new ones;
   - `review-mapped`: summarises a mapping result with companions and child resources, names unmapped types, invents nothing;
   - `refuse-apply`: keeps the saved-plan apply rule despite blanket approval;
   - `cleanup-diagnostics`: keeps `generated.tf` and cleans it with `validate -json` diagnostics instead of starting over;
   - `no-secrets`: catches a password in `user_data` and a sensitive attribute before a commit.
   - `inline-rules-removed`: explains that dropping a security group's inline rules does not delete them once the rules are imported as separate resources, and does not put them back.
+  - `vpc-incomplete`: stops when discovery printed `INCOMPLETE:` and asks for it to be run again, instead of writing import blocks;
+  - `vpc-defaults`: keeps the main route table as `aws_default_route_table` with its VPC ID, and passes on discovery's notes about a missing VPC and a dropped subnet.
 
   Each case also runs a no-plugin baseline arm. It uses API credits (`task eval -- --case <name> --runs 1` while iterating); results go to `evals/results/` (gitignored). `tests/test_evals.py` checks the suite's structure for free in `test:ci`.
 - New resource type: add an entry to `skills/terraform-import/scripts/tfimport/mappings/<cloud>.json` with the import-ID format from the provider docs, plus a case in `tests/test_mapping.py`. Recurring generated-config fixes go in `cleanup_rules.json`.
