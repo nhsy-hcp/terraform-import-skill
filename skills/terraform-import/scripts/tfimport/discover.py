@@ -602,7 +602,14 @@ def discover(args: argparse.Namespace, runner: Runner = run_cli) -> list[Record]
         records += [r for r in aws_iam_policies(args.tag, runner, warnings) if r["id"] not in seen]
     vpc_children: list[Record] = []
     if args.cloud == "aws" and not args.input:
-        records, vpc_children, ghosts = aws_vpc_details(records, runner, warnings)
+        failed: list[str] = []
+        records, vpc_children, ghosts = aws_vpc_details(records, runner, failed)
+        for failure in failed:
+            print(
+                f"INCOMPLETE: {failure}: VPC defaults may have the wrong type, and route table or "
+                "DHCP options associations may be missing. Run discovery again before mapping",
+                file=sys.stderr,
+            )
         vpcs = {r["id"] for r in records if r["native_type"] == "ec2:vpc"}
         for vpc in sorted({r["attributes"].get("in_vpc", "") for r in records} - vpcs - {""}):
             print(

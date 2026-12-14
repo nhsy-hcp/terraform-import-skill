@@ -71,6 +71,16 @@ STATE_IMPORT_IDS: dict[str, Callable[[dict[str, Any]], str]] = {
 }
 
 
+# A VPC default can be managed under either type (both have the object's own ID as `id`):
+# importing it under the second one would give the object two owners.
+VPC_DEFAULT_TYPES = {
+    "aws_default_network_acl": "aws_network_acl",
+    "aws_default_route_table": "aws_route_table",
+    "aws_default_security_group": "aws_security_group",
+}
+OTHER_TYPE = VPC_DEFAULT_TYPES | {v: k for k, v in VPC_DEFAULT_TYPES.items()}
+
+
 def managed_ids(state: dict[str, Any]) -> set[tuple[str, str]]:
     """(tf_type, identifier) pairs already in state, from `terraform show -json`."""
     root = state.get("values", {}).get("root_module", {})
@@ -107,6 +117,10 @@ def plan_imports(
         key = (rec["tf_type"], rec["import_id"])
         if key in seen:
             skipped.append({**rec, "skip_reason": "already imported or managed"})
+            continue
+        other = OTHER_TYPE.get(rec["tf_type"], "")
+        if (other, rec.get("id")) in seen:
+            skipped.append({**rec, "skip_reason": f"already managed as {other}"})
             continue
         seen.add(key)
         if key in previous:

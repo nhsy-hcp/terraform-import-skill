@@ -235,3 +235,20 @@ def test_flow_log_egress_only_gateway_and_db_subnet_group():
         "aws_egress_only_internet_gateway": "eigw-0123456789abcdef0",
         "aws_db_subnet_group": "orders",
     }
+
+
+def test_excluding_a_type_covers_vpc_defaults_but_not_its_rules():
+    ec2 = "arn:aws:ec2:eu-west-1:123456789012:"
+    group = d._aws_record(f"{ec2}security-group/sg-0123456789abcdef0", {})
+    table = d._aws_record(f"{ec2}route-table/rtb-0123456789abcdef0", {})
+    rule = d.make_record("aws", "ec2:security-group-rule", "sgr-1", "r", "eu-west-1")
+    rule["attributes"] = {"direction": "ingress", "parent": "sg-0fffffffffffffff0"}
+    recs = [
+        {**group, "native_type": "ec2:security-group/default"},
+        {**table, "native_type": "ec2:route-table/main"},
+        rule,
+    ]
+    exclude = ["ec2:security-group", "ec2:route-table"]
+    result = m.map_inventory(recs, exclude=exclude)
+    assert [r["import_id"] for r in result["mapped"]] == ["sgr-1"]
+    assert result["unmapped"] == []

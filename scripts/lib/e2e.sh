@@ -24,7 +24,8 @@ gone() {
   if out="$("$@" 2>&1)"; then
     return 1
   fi
-  grep -qiE '404|Not ?Found|NoSuchEntity|does not exist' <<<"$out"
+  # (404), not 404: names in the message hold a timestamp, which can contain 404
+  grep -qiE '\(404\)|Not ?Found|NoSuchEntity|does not exist' <<<"$out"
 }
 
 # preflight_import <region> <provider spec>

@@ -602,3 +602,31 @@ def test_vpc_is_kept_next_to_its_dhcp_options_association(capsys):
     types = {r["native_type"] for r in d.discover(args, runner) if r["id"] == VPC}
     assert types == {"ec2:vpc", "ec2:dhcp-options-association"}
     assert "is not in the inventory" not in capsys.readouterr().err
+
+
+def test_failed_vpc_lookup_says_types_may_be_wrong(capsys):
+    tagged = {"ResourceTagMappingList": [{"ResourceARN": SG_ARN}]}
+
+    def runner(cmd):
+        if cmd[2] == "get-resources":
+            return json.dumps(tagged)
+        if cmd[2] == "describe-security-groups":
+            raise RuntimeError("command failed (254): aws ...\nRequestLimitExceeded")
+        return json.dumps(CHILD_OUTPUT[cmd[2]])
+
+    d.discover(d.build_parser().parse_args(["aws", "--no-iam"]), runner)
+    err = capsys.readouterr().err
+    assert "INCOMPLETE: aws ec2 describe-security-groups failed: RequestLimitExceeded" in err
+    assert "wrong type" in err and "--no-iam" not in err
+
+
+def test_policy_listed_by_both_apis_appears_once():
+    arn = "arn:aws:iam::123456789012:policy/logs"
+
+    def runner(cmd):
+        if cmd[2] == "get-resources":  # us-east-1 lists customer-managed policies
+            return json.dumps({"ResourceTagMappingList": [{"ResourceARN": arn}]})
+        return json.dumps({"Policies": [{"Arn": arn}]} if cmd[2] == "list-policies" else {})
+
+    records = d.discover(d.build_parser().parse_args(["aws"]), runner)
+    assert [r["native_type"] for r in records] == ["iam:policy"]

@@ -95,9 +95,9 @@ def map_inventory(
     tables: dict[str, dict[str, dict[str, Any]]] = {}
     mapped, unmapped = [], []
     # children (security group rules, role policies) follow their parent out
-    excluded_ids = {r["id"] for r in records if _excluded(r["native_type"], exclude)}
+    excluded_ids = {r["id"] for r in records if _type_excluded(r["native_type"], exclude)}
     for rec in records:
-        if _excluded(rec["native_type"], exclude):
+        if _type_excluded(rec["native_type"], exclude):
             continue
         if rec["attributes"].get("parent") in excluded_ids:
             continue
@@ -113,6 +113,12 @@ def map_inventory(
 
 def _excluded(value: str, patterns: Sequence[str]) -> bool:
     return any(fnmatch.fnmatch(value, pat) for pat in patterns)
+
+
+def _type_excluded(native_type: str, patterns: Sequence[str]) -> bool:
+    """Excluding `ec2:route-table` also excludes the VPC default, `ec2:route-table/main`."""
+    base = native_type.removesuffix("/default").removesuffix("/main")
+    return _excluded(native_type, patterns) or _excluded(base, patterns)
 
 
 def render_table(result: dict[str, list[Record]]) -> str:

@@ -640,3 +640,26 @@ def test_empty_acl_rule_fields_are_dropped_in_blocks_and_null_in_lists():
     )
     listed = res("aws_network_acl", f"  ingress = [{{\n{rule}  }}]\n")
     assert c.clean(listed, [])[0] == listed.replace('""', "null")
+
+
+def test_rejected_empty_value_with_stale_diagnostics_removes_nothing():
+    text = wrap('  a = ""\n  keep = false\n')
+    diags = [diag('"" is not a valid CIDR block: ', 2, text=text)]
+    once, _ = c.clean(text, [], rules={}, diagnostics=diags)
+    assert once == wrap("  keep = false\n")
+    # line 2 is now `keep`, which is also an empty value
+    twice, summary = c.clean(once, [], rules={}, diagnostics=diags)
+    assert twice == once
+    assert summary["removed_by_diagnostics"] == []
+
+
+def test_blank_attribute_does_not_make_another_redundant():
+    text = res("aws_subnet", '  availability_zone = ""\n  availability_zone_id = "euw1-az1"\n')
+    assert 'availability_zone_id = "euw1-az1"' in c.clean(text, [])[0]
+
+
+def test_empty_values_nested_deeper_in_a_list_become_null():
+    rules = {"_null_empty": {"aws_x": ["route"]}}
+    text = wrap('  route = [{\n    target = {\n      id = ""\n    }\n  }]\n  id = ""\n')
+    cleaned = c.clean(text, [], rules=rules)[0]
+    assert cleaned == text.replace('      id = ""', "      id = null")

@@ -189,3 +189,27 @@ def test_managed_ids_cover_types_whose_import_id_is_not_their_id():
         ("aws_route_table_association", "subnet-1/rtb-2"),
         ("aws_route_table_association", "igw-1/rtb-2"),
     } <= ids
+
+
+@pytest.mark.parametrize(
+    ("regular", "default", "rid", "import_id"),
+    [
+        ("aws_security_group", "aws_default_security_group", "sg-1", "sg-1"),
+        ("aws_network_acl", "aws_default_network_acl", "acl-1", "acl-1"),
+        ("aws_route_table", "aws_default_route_table", "rtb-1", "vpc-1"),
+    ],
+)
+def test_vpc_default_in_state_under_its_other_type_is_skipped(regular, default, rid, import_id):
+    def managed(rtype):
+        values = {"id": rid, "vpc_id": "vpc-1"}
+        res = {"mode": "managed", "type": rtype, "values": values}
+        return g.managed_ids({"values": {"root_module": {"resources": [res]}}})
+
+    as_default = {"tf_type": default, "import_id": import_id, "id": rid, "name": "main"}
+    as_regular = {"tf_type": regular, "import_id": rid, "id": rid, "name": "main"}
+    for record, in_state in ((as_default, regular), (as_regular, default)):
+        todo, skipped = g.plan_imports([record], existing=managed(in_state))
+        assert todo == []
+        assert skipped[0]["skip_reason"] == f"already managed as {in_state}"
+    # another object of the other type does not hide it
+    assert g.plan_imports([as_default], existing={(regular, "other")})[1] == []
