@@ -86,7 +86,7 @@ def test_main_end_to_end(tmp_path, fixtures, capsys):
             }
         )
     )
-    assert g.main([str(mapped), "--dir", str(tmp_path)]) == 0
+    assert g.main([str(mapped), "--dir", str(tmp_path), "--allow-unmanaged"]) == 0
     blocks = g.parse_import_blocks((tmp_path / "imports.tf").read_text())
     assert blocks == [("aws_vpc", "main_vpc_2", "vpc-0abc1234")]
     summary = json.loads(capsys.readouterr().out)
@@ -213,3 +213,70 @@ def test_vpc_default_in_state_under_its_other_type_is_skipped(regular, default, 
         assert skipped[0]["skip_reason"] == f"already managed as {in_state}"
     # another object of the other type does not hide it
     assert g.plan_imports([as_default], existing={(regular, "other")})[1] == []
+
+
+# --- directories that already declare resources ------------------------------
+
+
+def run_main(tmp_path, records, *flags, state=None):
+    mapped = tmp_path / "mapped.json"
+    mapped.write_text(json.dumps({"mapped": records}))
+    if state is not None:
+        (tmp_path / "state.json").write_text(json.dumps(state))
+        flags = (*flags, "--state-json", str(tmp_path / "state.json"))
+    return g.main([str(mapped), "--dir", str(tmp_path), *flags])
+
+
+def test_declared_resources_without_state_stop_the_run(tmp_path):
+    # It used to import a second copy as main_2, and the plan created aws_vpc.main.
+    (tmp_path / "main.tf").write_text('resource "aws_vpc" "main" {\n}\n')
+    with pytest.raises(SystemExit, match=r"neither in state nor imported: aws_vpc\.main"):
+        run_main(tmp_path, [rec("aws_vpc", "main", "vpc-1")])
+    assert not (tmp_path / "imports.tf").exists()
+
+
+def test_declared_resources_in_state_or_imported_do_not_stop_it(tmp_path, capsys):
+    (tmp_path / "main.tf").write_text(
+        'resource "aws_vpc" "old" {\n}\n\nresource "aws_subnet" "s" {\n}\n'
+    )
+    (tmp_path / "imports_match.tf").write_text(
+        'import {\n  to = aws_subnet.s["a"]\n  id = "subnet-1"\n}\n'
+    )
+    old = {"mode": "managed", "type": "aws_vpc", "name": "old", "values": {"id": "vpc-9"}}
+    state = {"values": {"root_module": {"resources": [old]}}}
+    records = [rec("aws_vpc", "new", "vpc-1"), rec("aws_subnet", "s", "subnet-1")]
+    assert run_main(tmp_path, records, state=state) == 0
+    assert json.loads(capsys.readouterr().out)["imports"] == 1
+
+
+def test_force_never_overwrites_a_file_it_did_not_write(tmp_path):
+    mine = 'import {\n  to = aws_vpc.legacy\n  id = "vpc-9"\n}\n'
+    (tmp_path / "imports.tf").write_text(mine)
+    with pytest.raises(SystemExit, match="not written by this tool"):
+        run_main(tmp_path, [rec("aws_vpc", "main", "vpc-1")], "--force")
+    assert (tmp_path / "imports.tf").read_text() == mine
+
+
+def test_force_lists_the_blocks_it_drops(tmp_path, capsys):
+    block = 'import {\n  to = module.net.aws_subnet.a[0]\n  id = "subnet-1"\n}\n'
+    (tmp_path / "imports.tf").write_text(g.HEADER + "\n" + block)
+    run_main(tmp_path, [rec("aws_vpc", "main", "vpc-1")], "--force")
+    assert json.loads(capsys.readouterr().out)["dropped"] == [
+        "module.net.aws_subnet.a[0] (subnet-1)"
+    ]
+
+
+def test_a_module_without_any_state_stops_the_run(tmp_path, capsys):
+    # everything may be declared inside the module, where the resources cannot be seen
+    (tmp_path / "main.tf").write_text('module "vpc" {\n  source = "./vpc"\n}\n')
+    records = [rec("aws_vpc", "main", "vpc-1")]
+    with pytest.raises(SystemExit, match=r"neither in state nor imported: module\.vpc"):
+        run_main(tmp_path, records)
+    old = {"mode": "managed", "type": "aws_vpc", "name": "old", "values": {"id": "vpc-9"}}
+    state = {"values": {"root_module": {"resources": [old]}}}
+    assert run_main(tmp_path, records, state=state) == 0  # there is a state: nothing was lost
+    (tmp_path / "imports.tf").unlink()
+    (tmp_path / "imports_match.tf").write_text(
+        'import {\n  to = module.vpc.aws_vpc.this[0]\n  id = "vpc-2"\n}\n'
+    )
+    assert run_main(tmp_path, records) == 0

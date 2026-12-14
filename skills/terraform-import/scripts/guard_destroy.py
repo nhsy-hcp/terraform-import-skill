@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: block Terraform commands that can destroy resources.
+"""PreToolUse hook: block Terraform commands that can destroy or duplicate resources.
 
 Reads the hook input (JSON with tool_input.command and cwd) on stdin. Denies:
 - `terraform destroy` (also `tofu`, `terragrunt`), `apply -destroy`, `apply -replace=...`
 - `terraform apply` without a saved plan file: what it would do is unknown until it runs
 - `terraform apply <plan>` when `terraform show -json <plan>` lists any delete or
   replace, or cannot be read
+- `terraform apply <plan>` when the plan imports resources and also creates some: a create
+  next to an import usually means a resource that exists already was not matched
 Everything else is allowed (no output, exit 0), including `plan -destroy`, which only
 reads. A command the tokenizer cannot parse is denied if it mentions destroy. It guards
 the commands Claude runs itself; a script or Makefile that calls terraform internally
-is not inspected.
+is not inspected. It is a safety net: a plan that only creates is allowed.
 """
 
 from __future__ import annotations
@@ -49,8 +51,8 @@ def segments(command: str) -> Iterator[list[str]]:
         yield current
 
 
-def plan_deletes(binary: str, plan: str, chdir: str | None, cwd: Path) -> list[str] | str:
-    """Addresses the saved plan would delete or replace, or an error message."""
+def read_plan(binary: str, plan: str, chdir: str | None, cwd: Path) -> list[dict] | str:
+    """`resource_changes` of the saved plan, or an error message."""
     cmd = [binary] + ([f"-chdir={chdir}"] if chdir else []) + ["show", "-json", plan]
     try:
         proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=120)
@@ -59,10 +61,14 @@ def plan_deletes(binary: str, plan: str, chdir: str | None, cwd: Path) -> list[s
         data = None
     if not isinstance(data, dict) or "format_version" not in data:
         return f"could not read saved plan {plan!r} with `terraform show -json`"
+    return data.get("resource_changes") or []
+
+
+def addresses(changes: list[dict], action: str) -> list[str]:
     return [
         rc.get("address", "?")
-        for rc in data.get("resource_changes") or []
-        if "delete" in (rc.get("change") or {}).get("actions", [])
+        for rc in changes
+        if action in (rc.get("change") or {}).get("actions", [])
     ]
 
 
@@ -91,11 +97,18 @@ def check_terraform(binary: str, args: list[str], cwd: Path) -> str | None:
             "plain `terraform apply` is blocked: save a plan with `plan -out=<file>`, show it, "
             "and apply that file once it has no deletes"
         )
-    deletes = plan_deletes(binary, positional[-1], chdir, cwd)
-    if isinstance(deletes, str):
-        return f"{deletes}; apply is blocked until the plan can be checked for deletes"
-    if deletes:
+    changes = read_plan(binary, positional[-1], chdir, cwd)
+    if isinstance(changes, str):
+        return f"{changes}; apply is blocked until the plan can be checked for deletes"
+    if deletes := addresses(changes, "delete"):
         return "the saved plan deletes or replaces " + ", ".join(deletes) + "; apply is blocked"
+    imports = any((rc.get("change") or {}).get("importing") for rc in changes)
+    if imports and (creates := addresses(changes, "create")):
+        return (
+            "the saved plan imports resources but also creates "
+            + ", ".join(creates)
+            + ", which may already exist; apply is blocked"
+        )
     return None
 
 

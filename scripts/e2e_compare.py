@@ -7,6 +7,13 @@ Every managed resource of the fixture must be in the imported state with the sam
 and ID, and nothing else may be. Standalone `aws_route` and `aws_network_acl_rule`
 resources count as imported when their route table or network ACL lists them inline.
 Prints what is missing or extra and exits 1 if there is any.
+
+Usage: e2e_compare.py --addresses FIXTURE.json IMPORTED.json
+Both states must hold the same resources at the same addresses.
+
+Usage: e2e_compare.py --plan FIXTURE.json PLAN.json
+The plan must import every resource of the fixture, create and delete nothing, and change
+only settings that live in Terraform's state and not in AWS (STATE_ONLY).
 """
 
 from __future__ import annotations
@@ -26,6 +33,9 @@ DESTINATIONS = {
     "destination_ipv6_cidr_block": "ipv6_cidr_block",
     "destination_prefix_list_id": "destination_prefix_list_id",
 }
+
+# Arguments with no counterpart in AWS: an import cannot read them, so they show as changes.
+STATE_ONLY = {"force_destroy", "force_detach_policies", "revoke_rules_on_delete", "skip_destroy"}
 
 
 def managed(module: dict[str, Any]) -> Iterable[dict[str, Any]]:
@@ -72,7 +82,54 @@ def compare(fixture: dict[str, Any], imported: dict[str, Any]) -> tuple[list[Key
     return sorted(want - have - inline), sorted(have - want)
 
 
+def by_address(state: dict[str, Any]) -> dict[str, Key]:
+    return {r["address"]: resource_key(r) for r in managed(state["values"]["root_module"])}
+
+
+def compare_addresses(fixture: dict[str, Any], imported: dict[str, Any]) -> list[str]:
+    want, have = by_address(fixture), by_address(imported)
+    return [
+        f"{address}: fixture {want.get(address)}, imported {have.get(address)}"
+        for address in sorted(set(want) | set(have))
+        if want.get(address) != have.get(address)
+    ]
+
+
+def check_plan(fixture: dict[str, Any], plan: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """(problems, state-only changes) of a plan that should only import the fixture."""
+    problems, state_only = [], []
+    imported = set()
+    for rc in plan.get("resource_changes", []):
+        if rc["mode"] != "managed":
+            continue
+        change = rc["change"]
+        if change.get("importing"):
+            imported.add(rc["address"])
+        if change["actions"] == ["no-op"]:
+            continue
+        if change["actions"] != ["update"]:
+            problems.append(f"{rc['address']}: {'/'.join(change['actions'])}")
+            continue
+        before, after, unknown = change["before"], change["after"], change["after_unknown"]
+        for attr in sorted({*before, *after, *unknown}):
+            if before.get(attr) == after.get(attr) and not unknown.get(attr):
+                continue
+            text = f"{rc['address']}.{attr}: {before.get(attr)!r} -> {after.get(attr)!r}"
+            (state_only if attr in STATE_ONLY else problems).append(text)
+    problems += [f"{a}: not imported" for a in sorted(set(by_address(fixture)) - imported)]
+    return problems, state_only
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[0] in ("--addresses", "--plan"):
+        fixture, other = (json.loads(Path(p).read_text()) for p in argv[1:])
+        if argv[0] == "--addresses":
+            problems, good = compare_addresses(fixture, other), "same resources, same addresses"
+        else:
+            problems, state_only = check_plan(fixture, other)
+            good = f"the plan imports everything; state-only changes: {state_only or 'none'}"
+        print("\n".join(problems) or good)
+        return 1 if problems else 0
     if len(argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2

@@ -34,7 +34,9 @@ provider docs' **Import** section, never by guessing.
 ## Existing configuration
 
 - `gen_imports` reads every `*.tf` in `--dir` for `resource` addresses and `import` blocks (including `module.…` targets, indexed targets and trailing comments). With `--state-json -` (state piped from `terraform -chdir=<dir> show -json`) it also skips resources whose `id`, `arn`, `name` or `self_link` is already in state, and the types whose import ID is none of these (route table and DHCP options associations, default route table, IAM role policy attachments).
-- Re-running with `--force` reuses the names in the existing imports file for the same type and ID.
+- It stops when `--dir` declares root-module resources that are neither in state nor import targets, or has `module` blocks and no state at all, because a second copy would be imported next to them.
+- Re-running with `--force` reuses the names in the existing imports file for the same type and ID. It only rewrites a file with its own header, and lists blocks that are gone as `dropped`.
+- Config without state: see [existing-config.md](existing-config.md).
 - If the user already has hand-written config for a resource, prefer an import block targeting that address (no `-generate-config-out` for it) over generating a duplicate.
 - Modules: `-generate-config-out` only generates root-module resources. To import into a module, write `to = module.x.aws_vpc.this` by hand and write the config in the module.
 

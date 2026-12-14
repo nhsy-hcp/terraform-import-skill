@@ -72,3 +72,39 @@ def test_exit_code(tmp_path, capsys, imported, code):
         path.write_text(json.dumps(data))
     assert c.main([str(p) for p in paths]) == code
     assert ("missing: aws_vpc vpc-1" in capsys.readouterr().out) == bool(code)
+
+
+def at(address, resource):
+    return {**resource, "address": address}
+
+
+def test_addresses_must_hold_the_same_resource():
+    a, b = res("aws_vpc", id="vpc-1"), res("aws_vpc", id="vpc-2")
+    want = state(at("aws_vpc.a", a), at("aws_vpc.b", b))
+    assert c.compare_addresses(want, want) == []
+    # the same two resources, swapped: --addresses is there to catch this
+    swapped = state(at("aws_vpc.a", b), at("aws_vpc.b", a))
+    assert c.compare(want, swapped) == ([], [])
+    assert len(c.compare_addresses(want, swapped)) == 2
+    assert len(c.compare_addresses(want, state(at("aws_vpc.a", a)))) == 1
+
+
+@pytest.mark.parametrize(
+    ("actions", "importing", "after", "problems"),
+    [
+        (["no-op"], True, {}, 0),
+        (["update"], True, {"force_destroy": True}, 0),
+        (["update"], True, {"force_destroy": True, "acl": "private"}, 1),
+        (["create"], False, {}, 2),
+        (["delete", "create"], True, {}, 1),
+        (["no-op"], False, {}, 1),
+    ],
+)
+def test_adopting_plan_may_only_import(actions, importing, after, problems):
+    fixture = state(at("aws_s3_bucket.b", res("aws_s3_bucket", id="b")))
+    change = {"actions": actions, "before": {"id": "b"}, "after": {"id": "b", **after}}
+    change |= {"after_unknown": {}, "importing": {"id": "b"} if importing else None}
+    plan = {
+        "resource_changes": [{"address": "aws_s3_bucket.b", "mode": "managed", "change": change}]
+    }
+    assert len(c.check_plan(fixture, plan)[0]) == problems

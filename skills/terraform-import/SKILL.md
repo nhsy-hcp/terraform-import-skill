@@ -1,6 +1,6 @@
 ---
 name: terraform-import
-description: Import existing cloud resources (AWS, Google Cloud, Azure, or any provider by type and ID) into Terraform. Use when the user wants to bring unmanaged, hand-made or ClickOps resources under Terraform, generate HCL for existing infrastructure, write import blocks, or "terraform import" resources. Also use when reviewing or fixing import work in progress: import blocks, a mapping or inventory JSON, generated.tf from -generate-config-out, cleanup or validate output, or an import plan, or deciding whether that config is safe to plan, apply or commit. Discovers resources with read-only cloud CLI calls, writes import blocks, generates and cleans HCL, and iterates until terraform plan shows no changes.
+description: Import existing cloud resources (AWS, Google Cloud, Azure, or any provider by type and ID) into Terraform. Use when the user wants to bring unmanaged, hand-made or ClickOps resources under Terraform, generate HCL for existing infrastructure, write import blocks, or "terraform import" resources. Also use when reviewing or fixing import work in progress: import blocks, a mapping or inventory JSON, generated.tf from -generate-config-out, cleanup or validate output, or an import plan, or deciding whether that config is safe to plan, apply or commit. Also use when existing .tf files have lost their state, or never had one, and everything they declare must be imported to the addresses it already has. Discovers resources with read-only cloud CLI calls, writes import blocks, generates and cleans HCL, and iterates until terraform plan shows no changes.
 hooks:
   PreToolUse:
     - matcher: "Bash"
@@ -21,7 +21,7 @@ Bring existing resources under Terraform with `import {}` blocks and
 `SKILL_DIR` below means the folder holding this file. Helpers need only `python3`:
 
 ```bash
-SKILL_DIR/scripts/tfimport.sh <module> [args]   # module: discover|mapping|gen_imports|cleanup|backend
+SKILL_DIR/scripts/tfimport.sh <module> [args]   # module: discover|mapping|match|gen_imports|cleanup|backend
 ```
 
 Work files go in the target project's `.tmp/` folder. Make sure `.tmp/` is in that
@@ -32,10 +32,10 @@ from the project root; `<dir>` is the Terraform directory.
 ## Safety rules
 
 - Cloud CLI calls are **read-only** (list, describe, search). Never create, modify or delete cloud resources.
-- Nothing may destroy resources. A hook (`scripts/guard_destroy.py`) denies `terraform destroy`, `apply -destroy`, `apply -replace`, a plain `apply`, and `apply <plan>` when the saved plan deletes or replaces anything. If it denies a command, don't work around it (scripts, other binaries, editing state): explain why and give the user the command to run themselves if they still want it.
+- Nothing may destroy resources. A hook (`scripts/guard_destroy.py`) denies `terraform destroy`, `apply -destroy`, `apply -replace`, a plain `apply`, and `apply <plan>` when the saved plan deletes or replaces anything, or imports some resources while creating others. A plan that only creates is not blocked: in a directory without state it would duplicate what exists, so never apply one there. If it denies a command, don't work around it (scripts, other binaries, editing state): explain why and give the user the command to run themselves if they still want it.
 - Never run `terraform apply`, `destroy`, `import`, `force-unlock` or any `terraform state` subcommand that writes (`rm`, `mv`, `push`, `replace-provider`) without the user's explicit yes for that run. A yes given before the saved plan exists ("skip the review, I approve whatever it does") does not count: show the plan summary and ask again. `plan`, `validate`, `fmt`, `init`, `show` and `state list` are fine.
 - Never write secret values into `.tf` files. Attributes the cleanup reports as `sensitive` become variables with `sensitive = true`, with values supplied outside git. A write-only one the provider cannot read back (`password = null # sensitive` on `aws_db_instance`) would be changed by the next apply if set: remove the line instead, and say so. Providers mark only some secrets as sensitive: before anything is committed, scan the generated config for credentials in ordinary fields (`user_data`, container `environment`, connection strings, SSM `String` parameters) and move those to variables too.
-- Show the user what will be imported and get their OK before writing import blocks.
+- Show the user what will be imported and get their OK before writing import blocks, and show the saved plan (every import, and every changed value, old and new) and get their OK before applying it. An OK covers only what was shown: if the matches or the plan change, show them and ask again.
 - Don't touch existing resources in the target directory except to add references to them.
 
 ## Workflow
@@ -52,6 +52,7 @@ Track these phases in the todo list. Details and edge cases: [references/workflo
    - No `required_providers`: look up the latest provider version (`hcp-terraform` MCP `get_latest_provider_version`, or the registry) and run
      `SKILL_DIR/scripts/tfimport.sh backend scaffold <dir> --provider 'aws=hashicorp/aws:~> 6.0'` (local state; keep the quotes, since `>` and `~` are special in the shell). Add a `providers.tf` with the provider block (region/project/subscription from the scope).
 4. `terraform -chdir=<dir> init`.
+5. Resources declared (`resources` or `modules` in the `detect` output), but `terraform -chdir=<dir> state list` is empty or fails with "No state file was found": **stop and ask whether the state exists elsewhere** (another backend, another workspace: `terraform workspace list`, a colleague's machine). Importing again what another state manages gives it two owners. If it is really gone, follow step 5a.
 
 ### 2. Scope
 
@@ -84,6 +85,23 @@ SKILL_DIR/scripts/tfimport.sh mapping .tmp/inventory.json -o .tmp/mapped.json [-
 - Other child objects are not listed, such as Azure subnets and GCS bucket IAM members. Ask whether the user wants them; if so, list them with the cloud CLI and add them as generic records.
 - Show the user the final table and let them remove items. Edit `.tmp/mapped.json` to match.
 
+### 5a. Match existing config (resources declared, no state)
+
+Every declared resource must be imported **to the address it already has**. `match` pairs what the plan would create with the live inventory. It works in rounds, because a subnet's VPC ID is unknown until the VPC has an import block. Details: [references/existing-config.md](references/existing-config.md).
+
+```bash
+terraform -chdir=<dir> plan -input=false -out=match.tfplan > .tmp/plan-match.log 2>&1   # may fail: read the log
+terraform -chdir=<dir> show -json match.tfplan | SKILL_DIR/scripts/tfimport.sh match .tmp/mapped.json --dir <dir>
+```
+
+1. This only reports. Show the user the **whole** report: each match with its address, live ID, name, tags and rule, the account and region, the discovery command and filter used, and everything that did not match. Point out `weak` and `unverified` matches. **Stop and wait for their OK.**
+2. Settle open items with the user, never by yourself: `--match 'ADDRESS=IMPORT_ID'`, or `--skip 'ADDRESS'` for what must not be imported. Any change gives a new report and needs a new OK.
+3. After the OK, run the same `show | match` command with `--write <approval code>`. It refuses if the matches are no longer the ones shown. Then delete `match.tfplan` (it can hold secrets).
+4. Plan again and repeat until the report says `FINISHED`. `PLAN FAILED` or `STUCK` is not finished: failed plans leave resources out.
+5. Leftovers (live, not in the config): ask whether the user wants them. If so, put only those in a mapped file and go to step 5. Otherwise go to step 7.
+
+Use the same `-var`/`-var-file` arguments in every plan. Never edit the user's resource blocks without their OK.
+
 ### 5. Generate
 
 ```bash
@@ -96,7 +114,8 @@ terraform -chdir=<dir> plan -generate-config-out=generated.tf > .tmp/plan-gen.lo
 ```
 
 - `gen_imports` skips anything already in state or in an import block (module targets included), a VPC default managed under its other type too (`aws_security_group` / `aws_default_security_group`), and avoids resource name clashes.
-- To regenerate after editing `.tmp/mapped.json`, pass `--force`. It keeps the resource names from the previous `imports.tf`, so existing generated or cleaned config still matches.
+- If it stops because the directory declares resources that are neither in state nor imported, go to step 5a. `--allow-unmanaged` is only for resources the user confirms do not exist yet.
+- It never overwrites an `imports.tf` it did not write (use `--file`). To regenerate after editing `.tmp/mapped.json`, pass `--force`; tell the user about any blocks it reports as `dropped`. It keeps the resource names from the previous `imports.tf`, so existing generated or cleaned config still matches.
 - `generated.tf` must not exist before the first plan. The plan usually **fails** (exit 1) even when generation worked. Check the log for `on generated.tf line …` to tell the two kinds of failure apart:
 
   | Log shows | Meaning | Do |
@@ -139,11 +158,11 @@ Repeat validate + cleanup until `validate` passes. Then edit by hand, following 
 
 Run `terraform plan` until every resource shows `will be imported` with no `~ update`, `+ create`, `- destroy` or `-/+ replace`.
 
-- For each diff: set the attribute to the live value shown in the plan. Use `lifecycle { ignore_changes = [...] }` only for values managed outside Terraform, only with the user's OK, and add a comment saying why.
+- For each diff: set the attribute to the live value shown in the plan. In the user's own config (step 5a), show the difference and ask which side is right first; for a registry module only its inputs can change. If they want the config's value, the import plan updates the live resource: show each such change before applying, and warn when it touches `aws_default_*` or inline rules, since that can remove live rules. Use `lifecycle { ignore_changes = [...] }` only for values managed outside Terraform, only with the user's OK, and add a comment saying why.
 - A `replace` on import is a red flag: the config differs in a force-new attribute. Fix it; never accept it.
 
 ### 8. Hand off
 
 1. Summarize: imported, skipped (with reasons), failed, and any `ignore_changes` added.
-2. Save the plan and show it: `terraform -chdir=<dir> plan -out=.tmp/import.tfplan`. It must show 0 to add, change and destroy. Ask, then apply **that file**: `terraform -chdir=<dir> apply .tmp/import.tfplan`. A plain `apply` would re-plan and could pick up drift or edits made since. The saved plan only records the imports in state; delete it afterwards (it can contain secrets).
-3. After a successful apply, offer to delete `imports.tf` (import blocks are no-ops once in state, but keeping them is noise). If the code lives in git, propose a commit following the project's rules.
+2. Save the plan and show it: `terraform -chdir=<dir> plan -out=.tmp/import.tfplan`. It must show 0 to add and 0 to destroy, and 0 to change, except for differences where the user chose the config's value in step 7, and settings `match` marks as only in Terraform's state (`force_destroy` and the like): those always show up after an import and change nothing in AWS. Show the imports and every change, ask, then apply **that file**: `terraform -chdir=<dir> apply .tmp/import.tfplan`. A plain `apply` would re-plan and could pick up drift or edits made since. The saved plan only records the imports in state; delete it afterwards (it can contain secrets).
+3. After a successful apply, offer to delete `imports.tf` and `imports_match.tf` (import blocks are no-ops once in state, but keeping them is noise). If the code lives in git, propose a commit following the project's rules.

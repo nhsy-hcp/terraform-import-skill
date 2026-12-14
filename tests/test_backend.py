@@ -68,3 +68,10 @@ def test_legacy_required_providers_and_moved_blocks(tmp_path):
     assert info["required_providers"] == {"aws": {"version": "~> 3.0"}}
     assert info["import_targets"] == []
     assert b.scaffold(tmp_path, {"aws": ("hashicorp/aws", "~> 6.0")}) is None
+
+
+@pytest.mark.parametrize("index", ["", "[0]", '["a"]', '["a]b"]', r'["c\"d"]', '["e$${f}"]'])
+def test_import_targets_with_any_index(index):
+    # addresses as `terraform show -json` prints them
+    text = f'import {{\n  to = module.m{index}.aws_vpc.this{index}\n  id = "vpc-1"\n}}\n'
+    assert b.iter_import_blocks(text) == [(f"module.m{index}.", "aws_vpc", f"this{index}", "vpc-1")]

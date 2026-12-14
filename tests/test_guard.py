@@ -120,3 +120,30 @@ def test_non_bash_tools_are_ignored():
         text=True,
     )
     assert proc.stdout == ""
+
+
+def change(address, actions, importing=None, mode="managed"):
+    body = {"actions": actions, **({"importing": {"id": importing}} if importing else {})}
+    return {"address": address, "mode": mode, "change": body}
+
+
+@pytest.mark.parametrize(
+    ("changes", "denied"),
+    [
+        ([change("aws_vpc.a", ["no-op"], "vpc-1"), change("aws_vpc.b", ["create"])], True),
+        ([change("aws_vpc.a", ["update"], "vpc-1"), change("aws_vpc.b", ["create"])], True),
+        ([change("aws_vpc.a", ["no-op"], "vpc-1"), change("aws_vpc.b", ["update"])], False),
+        # ordinary work, no import involved
+        ([change("aws_vpc.a", ["no-op"]), change("aws_vpc.b", ["create"])], False),
+        (
+            [change("aws_vpc.a", ["no-op"], "vpc-1"), change("data.x.y", ["read"], None, "data")],
+            False,
+        ),
+    ],
+)
+def test_saved_plan_that_imports_and_creates_is_denied(monkeypatch, tmp_path, changes, denied):
+    fake_show(monkeypatch, json.dumps({"format_version": "1.2", "resource_changes": changes}))
+    reason = g.check("terraform apply import.tfplan", tmp_path)
+    assert bool(reason) is denied
+    if denied:
+        assert "also creates aws_vpc.b" in reason

@@ -1,0 +1,32 @@
+accounts: 123456789012   regions: eu-west-1
+
+MATCHED (2): import blocks to approve
+  aws_s3_bucket.assets
+    <- demo-shop-assets  shop-assets  [Name=shop-assets]
+       exact: import ID demo-shop-assets
+  aws_vpc_dhcp_options.main
+    <- dopt-0a1b2c3d4e5f60021  shop  [Name=shop]
+       weak: Name tag 'shop' only
+
+AMBIGUOUS (1): choose with --match ADDRESS=ID
+  aws_vpc.main: 2 live resources have the Name tag 'shop'
+    ? vpc-0a1b2c3d4e5f60001  shop  [Name=shop]
+    ? vpc-0a1b2c3d4e5f60002  shop  [Name=shop]
+
+UNRESOLVED (1): identity not known yet
+  aws_subnet.private: not known yet: vpc_id
+
+MISSING (1): in the config, not found live: Terraform would create these
+  aws_cloudwatch_log_group.web: nothing live has import ID /shop/web
+
+LEFTOVER (8): live, not matched to any config so far
+  aws_vpc  vpc-0a1b2c3d4e5f60001  shop
+  aws_vpc  vpc-0a1b2c3d4e5f60002  shop
+  aws_subnet  subnet-0a1b2c3d4e5f60011  shop-private-a
+  aws_subnet  subnet-0a1b2c3d4e5f60012  shop-private-a
+  aws_s3_bucket_versioning  demo-shop-assets  shop-assets  (settings of a matched resource that the config does not declare)
+  aws_s3_bucket_server_side_encryption_configuration  demo-shop-assets  shop-assets  (settings of a matched resource that the config does not declare)
+  aws_s3_bucket_public_access_block  demo-shop-assets  shop-assets  (settings of a matched resource that the config does not declare)
+  aws_s3_bucket_ownership_controls  demo-shop-assets  shop-assets  (settings of a matched resource that the config does not declare)
+
+Nothing written. Approval code for exactly these blocks: ce907a9386

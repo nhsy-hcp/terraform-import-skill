@@ -9,6 +9,10 @@ Skips resources that already have an import block in --dir or are already in sta
 Pipe the state in with `--state-json -` so the plaintext state is never written to disk.
 Resource names are snake_case and unique per type. Re-running with --force keeps the
 names from the previous imports file, so generated or cleaned config still matches.
+
+Stops when --dir declares resources that are neither in state nor import targets: they may
+be the same resources, and importing a second copy would duplicate them. Use tfimport.match
+for those.
 """
 
 from __future__ import annotations
@@ -98,6 +102,12 @@ def managed_ids(state: dict[str, Any]) -> set[tuple[str, str]]:
     return found
 
 
+def managed_addresses(state: dict[str, Any]) -> set[str]:
+    """Root-module resource addresses in state, without `count`/`for_each` index."""
+    resources = state.get("values", {}).get("root_module", {}).get("resources", [])
+    return {f"{r['type']}.{r.get('name')}" for r in resources if r.get("mode") == "managed"}
+
+
 def plan_imports(
     records: Sequence[Record],
     taken_names: Iterable[str] = (),
@@ -150,26 +160,43 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--dir", type=Path, default=Path("."), help="Terraform directory")
     p.add_argument("--file", default="imports.tf", help="file name inside --dir")
     p.add_argument("--state-json", help="`terraform show -json` output file, or - for stdin")
-    p.add_argument("--force", action="store_true", help="overwrite an existing imports file")
+    p.add_argument("--force", action="store_true", help="rewrite an imports file made by this tool")
+    p.add_argument(
+        "--allow-unmanaged",
+        action="store_true",
+        help="go on although --dir declares resources that are neither in state nor imported",
+    )
     args = p.parse_args(argv)
 
     data = json.loads(args.mapped.read_text())
     records = data["mapped"] if isinstance(data, dict) else data
     target = args.dir / args.file
-    if target.exists() and not args.force:
-        raise SystemExit(f"{target} exists; pass --force to overwrite")
+    old_blocks: list[tuple[str, str, str, str]] = []
+    if target.exists():
+        old_text = target.read_text()
+        old_blocks = iter_import_blocks(old_text)
+        if HEADER.strip() not in old_text:
+            raise SystemExit(
+                f"{target} was not written by this tool; pass another --file name to keep it"
+            )
+        if not args.force:
+            raise SystemExit(f"{target} exists; pass --force to rewrite it")
 
-    info = detect(args.dir) if args.dir.is_dir() else {"resources": []}
+    info = detect(args.dir) if args.dir.is_dir() else {"resources": [], "modules": []}
     taken = set(info["resources"])
+    covered: set[str] = set()  # declared resources that are in state or import targets
     existing: set[tuple[str, str]] = set()
     previous: dict[tuple[str, str], str] = {}
     for path in sorted(args.dir.glob("*.tf")) if args.dir.is_dir() else []:
         blocks = iter_import_blocks(path.read_text())
+        covered |= {f"{t}.{n.split('[')[0]}" for mod, t, n, _ in blocks if not mod}
+        covered |= {f"module.{re.split(r'[.[]', mod)[1]}" for mod, _, _, _ in blocks if mod}
         if path.name == args.file:
             previous = {(t, i): n for mod, t, n, i in blocks if not mod}
             continue
         existing |= {(t, i) for _, t, _, i in blocks}
         taken |= {f"{t}.{n.split('[')[0]}" for mod, t, n, _ in blocks if not mod}
+    in_state: set[tuple[str, str]] = set()
     if args.state_json:
         text = sys.stdin.read() if args.state_json == "-" else Path(args.state_json).read_text()
         try:
@@ -179,12 +206,35 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "--state-json is not `terraform show -json` output "
                 f"(did terraform show fail?): {exc}"
             ) from exc
-        existing |= managed_ids(state)
+        in_state = managed_ids(state)
+        existing |= in_state
+        covered |= managed_addresses(state)
+
+    declared = set(info["resources"])
+    if not in_state:
+        # no state at all: what a module declares may exist already too
+        declared |= {f"module.{name}" for name in info["modules"]}
+    unmanaged = sorted(declared - covered)
+    if unmanaged and not args.allow_unmanaged:
+        raise SystemExit(
+            f"{args.dir} declares resources that are neither in state nor imported: "
+            f"{', '.join(unmanaged)}. Pipe the state in with --state-json if there is one; "
+            "without state, import them to these addresses with tfimport.match first. "
+            "--allow-unmanaged skips this check"
+        )
 
     todo, skipped = plan_imports(records, taken, existing, previous)
     args.dir.mkdir(parents=True, exist_ok=True)
     target.write_text(render_imports(todo))
-    print(json.dumps({"written": str(target), "imports": len(todo), "skipped": skipped}, indent=2))
+    kept = {(r["tf_type"], r["import_id"]) for r in todo}
+    dropped = [f"{mod}{t}.{n} ({i})" for mod, t, n, i in old_blocks if mod or (t, i) not in kept]
+    report = {
+        "written": str(target),
+        "imports": len(todo),
+        "skipped": skipped,
+        "dropped": dropped,  # blocks of the previous file that are gone now
+    }
+    print(json.dumps(report, indent=2))
     return 0
 
 

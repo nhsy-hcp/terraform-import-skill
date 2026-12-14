@@ -630,3 +630,89 @@ def test_policy_listed_by_both_apis_appears_once():
 
     records = d.discover(d.build_parser().parse_args(["aws"]), runner)
     assert [r["native_type"] for r in records] == ["iam:policy"]
+
+
+# --- values that identify a resource to tfimport.match -------------------------------
+
+IGW, EIGW, FLOW = "igw-0123456789abcdef0", "eigw-0123456789abcdef0", "fl-0123456789abcdef0"
+MATCH_OUTPUT = {
+    "describe-vpcs": {"Vpcs": [{"VpcId": VPC, "CidrBlock": "10.0.0.0/16"}]},
+    "describe-subnets": {
+        "Subnets": [{"SubnetId": SUBNET, "VpcId": VPC, "CidrBlock": "10.0.1.0/24"}]
+    },
+    "describe-security-groups": {
+        "SecurityGroups": [{"GroupId": "sg-0bbbbbbbbbbbbbbb0", "GroupName": "web", "VpcId": VPC}]
+    },
+    "describe-internet-gateways": {
+        "InternetGateways": [{"InternetGatewayId": IGW, "Attachments": [{"VpcId": VPC}]}]
+    },
+    "describe-egress-only-internet-gateways": {
+        "EgressOnlyInternetGateways": [
+            {"EgressOnlyInternetGatewayId": EIGW, "Attachments": [{"VpcId": VPC}]},
+            {"EgressOnlyInternetGatewayId": "eigw-0fffffffffffffff0", "Attachments": []},
+        ]
+    },
+    "describe-flow-logs": {"FlowLogs": [{"FlowLogId": FLOW, "ResourceId": VPC}]},
+}
+
+
+def match_records():
+    return [
+        ec2_record("vpc", VPC),
+        ec2_record("subnet", SUBNET),
+        ec2_record("security-group", "sg-0bbbbbbbbbbbbbbb0"),
+        ec2_record("internet-gateway", IGW),
+        ec2_record("egress-only-internet-gateway", EIGW),
+        ec2_record("vpc-flow-log", FLOW),
+    ]
+
+
+def test_match_values_come_from_read_only_lookups():
+    calls = []
+
+    def runner(cmd):
+        calls.append(list(cmd))
+        return json.dumps(MATCH_OUTPUT[cmd[2]])
+
+    records, _, ghosts = d.aws_vpc_details(match_records(), runner)
+    assert ghosts == []
+    assert {r["native_type"]: r["attributes"]["match"] for r in records} == {
+        "ec2:vpc": {"cidr_block": "10.0.0.0/16"},
+        "ec2:subnet": {"vpc_id": VPC, "cidr_block": "10.0.1.0/24"},
+        "ec2:security-group": {"vpc_id": VPC, "name": "web"},
+        "ec2:internet-gateway": {"vpc_id": VPC},
+        "ec2:egress-only-internet-gateway": {"vpc_id": VPC},
+        "ec2:vpc-flow-log": {"vpc_id": VPC},
+    }
+    tail = ["--region", "eu-west-1", "--output", "json"]
+    new = {c[2]: c for c in calls}
+    assert new["describe-internet-gateways"] == [
+        "aws", "ec2", "describe-internet-gateways", "--filters",
+        f"Name=internet-gateway-id,Values={IGW}", *tail,
+    ]  # fmt: skip
+    # this command takes --filter, and the egress-only one has no ID filter at all
+    assert new["describe-flow-logs"] == [
+        "aws", "ec2", "describe-flow-logs", "--filter", f"Name=flow-log-id,Values={FLOW}", *tail,
+    ]  # fmt: skip
+    assert new["describe-egress-only-internet-gateways"] == [
+        "aws", "ec2", "describe-egress-only-internet-gateways", *tail,
+    ]  # fmt: skip
+
+
+def test_failed_gateway_lookup_is_not_reported_as_incomplete(capsys):
+    # Greenfield imports do not need it: a missing permission must not stop them.
+    tagged = {
+        "ResourceTagMappingList": [
+            {"ResourceARN": ec2_record("vpc-flow-log", FLOW)["attributes"]["arn"]}
+        ]
+    }
+
+    def runner(cmd):
+        if cmd[2] == "get-resources":
+            return json.dumps(tagged)
+        raise RuntimeError("UnauthorizedOperation")
+
+    records = d.discover(d.build_parser().parse_args(["aws", "--no-iam"]), runner)
+    err = capsys.readouterr().err
+    assert [r["id"] for r in records] == [FLOW]
+    assert "INCOMPLETE" not in err and "note: aws ec2 describe-flow-logs failed" in err

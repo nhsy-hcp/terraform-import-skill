@@ -189,7 +189,55 @@ EC2_DESCRIBE = {
     ),
     "ec2:subnet": ("describe-subnets", "subnet-id", "Subnets", "SubnetId"),
     "ec2:vpc": ("describe-vpcs", "vpc-id", "Vpcs", "VpcId"),
+    "ec2:vpc-flow-log": ("describe-flow-logs", "flow-log-id", "FlowLogs", "FlowLogId"),
+    "ec2:internet-gateway": (
+        "describe-internet-gateways", "internet-gateway-id", "InternetGateways",
+        "InternetGatewayId",
+    ),
+    # no ID filter exists, and --egress-only-internet-gateway-ids fails on a deleted one
+    "ec2:egress-only-internet-gateway": (
+        "describe-egress-only-internet-gateways", None, "EgressOnlyInternetGateways",
+        "EgressOnlyInternetGatewayId",
+    ),
 }  # fmt: skip
+
+# Looked up only for `attributes.match`: a failure does not affect types or children.
+MATCH_ONLY = {"ec2:vpc-flow-log", "ec2:internet-gateway", "ec2:egress-only-internet-gateway"}
+
+# native type -> {Terraform attribute: key in the describe output}
+MATCH_KEYS = {
+    "ec2:network-acl": {"vpc_id": "VpcId"},
+    "ec2:route-table": {"vpc_id": "VpcId"},
+    "ec2:security-group": {"vpc_id": "VpcId", "name": "GroupName"},
+    "ec2:subnet": {
+        "vpc_id": "VpcId",
+        "cidr_block": "CidrBlock",
+        "availability_zone": "AvailabilityZone",
+    },
+    "ec2:vpc": {"cidr_block": "CidrBlock"},
+}
+
+
+def _match_values(native: str, item: dict[str, Any]) -> dict[str, str]:
+    """Live values that identify a resource, by Terraform attribute name (for `match`)."""
+    values = {attr: item.get(key) for attr, key in MATCH_KEYS.get(native, {}).items()}
+    if native in ("ec2:internet-gateway", "ec2:egress-only-internet-gateway"):
+        values["vpc_id"] = next((a.get("VpcId") for a in item.get("Attachments", [])), None)
+    elif native == "ec2:vpc-flow-log":
+        resource = item.get("ResourceId", "")
+        for prefix, attr in (("vpc-", "vpc_id"), ("subnet-", "subnet_id"), ("eni-", "eni_id")):
+            if resource.startswith(prefix):
+                values[attr] = resource
+    return {k: v for k, v in values.items() if v}
+
+
+def _describe_command(native: str, region: str, ids: Sequence[str]) -> list[str]:
+    command, filter_name, _, _ = EC2_DESCRIBE[native]
+    cmd = ["aws", "ec2", command]
+    if filter_name:
+        flag = "--filter" if native == "ec2:vpc-flow-log" else "--filters"
+        cmd += [flag, f"Name={filter_name},Values={','.join(ids)}"]
+    return cmd + (["--region", region] if region else []) + ["--output", "json"]
 
 
 def _chunks(ids: Sequence[str]) -> list[list[str]]:
@@ -269,7 +317,10 @@ def aws_iam_roles(
 
 
 def aws_vpc_details(
-    records: Sequence[Record], runner: Runner, warnings: list[str] | None = None
+    records: Sequence[Record],
+    runner: Runner,
+    warnings: list[str] | None = None,
+    match_warnings: list[str] | None = None,
 ) -> tuple[list[Record], list[Record], list[Record]]:
     """Look up VPC resources with read-only `ec2 describe-*` calls.
 
@@ -277,14 +328,17 @@ def aws_vpc_details(
     - records: the input, with the defaults AWS creates in each VPC retyped, because they
       need their own Terraform types: `ec2:security-group/default`,
       `ec2:network-acl/default` and `ec2:route-table/main` (which also gets `vpc_id`,
-      its import ID); `attributes.in_vpc` names the VPC each looked-up resource is in
+      its import ID); `attributes.in_vpc` names the VPC each looked-up resource is in, and
+      `attributes.match` holds the live values `tfimport.match` compares with existing config
     - children: explicit route table associations, and a VPC's DHCP options association
       when that option set is itself in `records`
     - ghosts: records EC2 does not know. The tagging API keeps listing deleted
       resources for a while, and some that were never created (a throttled create call)
-    When a call fails, its records are kept unchanged.
+    When a call fails, its records are kept unchanged. Failures of calls made only for
+    `attributes.match` go to `match_warnings`.
     """
     warnings = [] if warnings is None else warnings
+    match_warnings = [] if match_warnings is None else match_warnings
     groups: dict[tuple[str, str], list[str]] = {}
     for rec in records:
         if rec["native_type"] in EC2_DESCRIBE:
@@ -292,17 +346,10 @@ def aws_vpc_details(
     live: dict[tuple[str, str], dict[str, Any]] = {}
     unknown: set[tuple[str, str]] = set()  # (type, ID) whose call failed
     for (native, region), ids in sorted(groups.items()):
-        command, filter_name, list_key, id_key = EC2_DESCRIBE[native]
-        for chunk in _chunks(ids):
-            cmd = [
-                "aws",
-                "ec2",
-                command,
-                "--filters",
-                f"Name={filter_name},Values={','.join(chunk)}",
-            ]
-            cmd += (["--region", region] if region else []) + ["--output", "json"]
-            data = _json_or_warn(runner, cmd, warnings)
+        _, filter_name, list_key, id_key = EC2_DESCRIBE[native]
+        failures = match_warnings if native in MATCH_ONLY else warnings
+        for chunk in _chunks(ids) if filter_name else [ids]:
+            data = _json_or_warn(runner, _describe_command(native, region, chunk), failures)
             if list_key not in data:
                 unknown.update((native, rid) for rid in chunk)
             live.update({(native, item[id_key]): item for item in data.get(list_key, [])})
@@ -328,8 +375,10 @@ def aws_vpc_details(
                 "aws", native_type, child_id, name, parent["region"], attributes=attrs
             )
 
-        if native != "ec2:vpc" and item.get("VpcId"):
-            rec = {**rec, "attributes": {**rec["attributes"], "in_vpc": item["VpcId"]}}
+        if values := _match_values(native, item):
+            rec = {**rec, "attributes": {**rec["attributes"], "match": values}}
+            if native != "ec2:vpc" and values.get("vpc_id"):
+                rec["attributes"]["in_vpc"] = values["vpc_id"]
         is_default = item.get("IsDefault") or item.get("GroupName") == "default"
         if native in ("ec2:security-group", "ec2:network-acl") and is_default:
             rec = {**rec, "native_type": f"{native}/default"}
@@ -386,7 +435,11 @@ def aws_children(
                         f"{parent['name']}-{direction}-{_rule_label(rule)}",
                         region,
                         {t["Key"]: t["Value"] for t in rule.get("Tags", [])},
-                        {"direction": direction, "parent": parent["id"]},
+                        {
+                            "direction": direction,
+                            "parent": parent["id"],
+                            "match": {"security_group_id": parent["id"]},
+                        },
                     )
                 )
     for rec in records:
@@ -603,7 +656,14 @@ def discover(args: argparse.Namespace, runner: Runner = run_cli) -> list[Record]
     vpc_children: list[Record] = []
     if args.cloud == "aws" and not args.input:
         failed: list[str] = []
-        records, vpc_children, ghosts = aws_vpc_details(records, runner, failed)
+        match_failed: list[str] = []
+        records, vpc_children, ghosts = aws_vpc_details(records, runner, failed, match_failed)
+        for failure in match_failed:
+            print(
+                f"note: {failure}: only matters when matching existing config, which will not "
+                "find these resources by VPC",
+                file=sys.stderr,
+            )
         for failure in failed:
             print(
                 f"INCOMPLETE: {failure}: VPC defaults may have the wrong type, and route table or "

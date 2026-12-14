@@ -20,11 +20,13 @@ from typing import Any
 BACKEND_RE = re.compile(r'^\s*backend\s+"([\w-]+)"\s*\{', re.M)
 CLOUD_RE = re.compile(r"^\s*cloud\s*\{", re.M)
 RESOURCE_RE = re.compile(r'^resource\s+"([\w-]+)"\s+"([\w-]+)"', re.M)
+MODULE_RE = re.compile(r'^module\s+"([\w-]+)"', re.M)
 ENTRY_RE = re.compile(r"^\s*([\w-]+)\s*=\s*\{", re.M)
 LEGACY_ENTRY_RE = re.compile(r'^\s*([\w-]+)\s*=\s*"([^"]*)"', re.M)
 KV_RE = re.compile(r'([\w-]+)\s*=\s*"([^"]*)"')
 IMPORT_BLOCK_RE = re.compile(r"^import\s*\{(.*?)^\}", re.M | re.S)
-INDEX = r"(?:\[[^\]]*\])?"
+# [0] or ["key"]; a quoted key may hold `]` and escaped quotes
+INDEX = r'(?:\[(?:"(?:[^"\\]|\\.)*"|[^\]"]*)\])?'
 TO_RE = re.compile(
     rf"^\s*to\s*=\s*((?:module\.[\w-]+{INDEX}\.)*)([\w-]+)\.([\w-]+{INDEX})\s*(?:(?:#|//).*)?$",
     re.M,
@@ -100,6 +102,7 @@ def detect(directory: Path) -> dict[str, Any]:
     backend, backend_file = None, None
     providers: dict[str, dict[str, str]] = {}
     resources: list[str] = []
+    modules: list[str] = []
     import_targets: list[str] = []
     for path in files:
         text = path.read_text()
@@ -109,6 +112,7 @@ def detect(directory: Path) -> dict[str, Any]:
             backend, backend_file = "cloud", path.name
         providers.update(parse_required_providers(text))
         resources += [f"{t}.{n}" for t, n in RESOURCE_RE.findall(text)]
+        modules += MODULE_RE.findall(text)
         import_targets += [f"{m}{t}.{n}" for m, t, n, _ in iter_import_blocks(text)]
     return {
         "directory": str(directory),
@@ -118,6 +122,7 @@ def detect(directory: Path) -> dict[str, Any]:
         "backend_file": backend_file,
         "required_providers": providers,
         "resources": sorted(resources),
+        "modules": sorted(modules),
         "import_targets": sorted(import_targets),
         "initialized": (directory / ".terraform").is_dir(),
     }

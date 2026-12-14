@@ -4,7 +4,7 @@
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
-  echo "usage: $0 {discover|mapping|gen_imports|cleanup|backend} [args...]" >&2
+  echo "usage: $0 {discover|mapping|match|gen_imports|cleanup|backend} [args...]" >&2
   exit 2
 fi
 

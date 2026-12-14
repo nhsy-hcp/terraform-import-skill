@@ -1,0 +1,56 @@
+{
+  "_doc": "How tfimport.match finds the live resource for a configured one. import_id: import IDs built from config values, which must be in the inventory (several templates: the first whose values are all set). attributes: {config attribute: live value}, where the live value is a key of attributes.match, a record attribute such as leaf, id, or tags.Name. unlisted: import IDs for objects discovery does not list, proven only by the next plan. Formats come from the provider docs' Import sections. not_importable: type globs the provider cannot import, with the reason.",
+  "import_id": {
+    "aws_cloudwatch_log_group": ["{name}"],
+    "aws_db_instance": ["{identifier}"],
+    "aws_db_subnet_group": ["{name}"],
+    "aws_dynamodb_table": ["{name}"],
+    "aws_ecr_repository": ["{name}"],
+    "aws_ecs_cluster": ["{name}"],
+    "aws_eks_cluster": ["{name}"],
+    "aws_iam_role": ["{name}"],
+    "aws_iam_role_policy": ["{role}:{name}"],
+    "aws_iam_role_policy_attachment": ["{role}/{policy_arn}"],
+    "aws_iam_user": ["{name}"],
+    "aws_lambda_function": ["{function_name}"],
+    "aws_rds_cluster": ["{cluster_identifier}"],
+    "aws_route_table_association": ["{subnet_id}/{route_table_id}", "{gateway_id}/{route_table_id}"],
+    "aws_s3_bucket": ["{bucket}"],
+    "aws_s3_bucket_ownership_controls": ["{bucket}"],
+    "aws_s3_bucket_public_access_block": ["{bucket}"],
+    "aws_s3_bucket_server_side_encryption_configuration": ["{bucket}"],
+    "aws_s3_bucket_versioning": ["{bucket}"],
+    "aws_vpc_dhcp_options_association": ["{vpc_id}"]
+  },
+  "attributes": {
+    "aws_default_network_acl": {"default_network_acl_id": "id"},
+    "aws_default_route_table": {"default_route_table_id": "id"},
+    "aws_default_security_group": {"vpc_id": "vpc_id"},
+    "aws_egress_only_internet_gateway": {"vpc_id": "vpc_id"},
+    "aws_flow_log": {"vpc_id": "vpc_id"},
+    "aws_iam_policy": {"name": "leaf"},
+    "aws_internet_gateway": {"vpc_id": "vpc_id"},
+    "aws_network_acl": {"vpc_id": "vpc_id", "tags.Name": "tags.Name"},
+    "aws_route_table": {"vpc_id": "vpc_id", "tags.Name": "tags.Name"},
+    "aws_security_group": {"vpc_id": "vpc_id", "name": "name"},
+    "aws_sns_topic": {"name": "leaf"},
+    "aws_sqs_queue": {"name": "leaf"},
+    "aws_subnet": {"vpc_id": "vpc_id", "cidr_block": "cidr_block"}
+  },
+  "unlisted": {
+    "aws_network_acl_rule": ["{network_acl_id}:{rule_number}:{protocol}:{egress}"],
+    "aws_route": [
+      "{route_table_id}_{destination_cidr_block}",
+      "{route_table_id}_{destination_ipv6_cidr_block}",
+      "{route_table_id}_{destination_prefix_list_id}"
+    ]
+  },
+  "not_importable": {
+    "aws_main_route_table_association": "the provider cannot import it; consider aws_default_route_table",
+    "null_resource": "exists only in state; apply creates it and runs its provisioners",
+    "terraform_data": "exists only in state; apply creates it and runs its provisioners",
+    "random_*": "nothing live to match: a new value can rename, and so replace, resources that use it. If the old value is known, give it with --match where the provider can import it",
+    "time_*": "nothing live to match; a new value is created",
+    "tls_*": "nothing live to match: a new key or certificate replaces the old one wherever it is used"
+  }
+}
